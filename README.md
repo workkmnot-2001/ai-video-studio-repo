@@ -1,60 +1,144 @@
-# AI Video Studio (`ai-video-studio`)
+<div align="center">
 
-An **all-in-one, 100% local, zero-API-key** Antigravity Global Skill pack & Python toolkit for AI-assisted video editing, Thai/English word-level transcription, public media research, motion graphics orchestration, camera motion choreography, CapCut/NLE hybrid export, and `-14 LUFS` audio mastering.
+# 🎬 AI Video Studio
 
-> **100% Free & Local:** No paid APIs, no logins, no cookies, no credentials stored. Uses local `FFmpeg`, `faster-whisper` (NVIDIA CUDA or CPU), `ddgs`, host Chrome via `Playwright`, `yt-dlp`, `Remotion` / `HyperFrames`, and `earshot`.
+**ชุดสกิลและเครื่องมือตัดต่อวิดีโอ AI แบบ 100% Local — ฟรีทั้งหมด ไม่ใช้ API Key ไม่ต้องล็อกอิน**
+
+[![100% Local](https://img.shields.io/badge/Mode-100%25%20Local-10B981?style=for-the-badge&logo=windows&logoColor=white)](#)
+[![Zero API Key](https://img.shields.io/badge/API%20Key-Zero%20Required-0EA5E9?style=for-the-badge&logo=letsencrypt&logoColor=white)](#)
+[![GPU Accelerated](https://img.shields.io/badge/Whisper-CUDA%20%2F%20CPU-76B900?style=for-the-badge&logo=nvidia&logoColor=white)](#)
+[![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge)](LICENSE)
+
+*สร้างและพัฒนาโดย **[workkmnot-2001](https://github.com/workkmnot-2001)** · เรียกใช้งานข้ามทุกโปรเจกต์ด้วยคำสั่งเดียว `/ai-video-studio`*
+
+[⚡ ติดตั้งใน 3 ขั้นตอน](#-ติดตั้งเร็ว-windows) · [🧩 สกิลและสคริปต์](#-สกิลและเครื่องมือทั้งหมด) · [📖 คู่มือภาษาไทย](docs/GUIDE_TH.md) · [📝 Prompt พร้อมใช้](#-prompt-พร้อมใช้งาน-refs) · [🔄 วิธีอัปเดต](#-วิธีอัปเดตสกิลในอนาคต) · [⚖️ ลิขสิทธิ์](#-ลิขสิทธิ์และผู้จัดทำ)
+
+</div>
 
 ---
 
-## Included Skills & Scripts
+## ✨ ทำอะไรได้บ้าง?
 
-| Component | Path | Purpose |
-| --- | --- | --- |
-| **`/ai-video-studio`** | `skills/ai-video-studio/SKILL.md` | Unified master orchestrator (Anti-AI Slop principles, V1 pipeline, Camera Motion, Dual-Output CapCut + MP4, Real-Frame QC, V2 Revision mode) |
-| **`media-research`** | `skills/media-research/SKILL.md` + `scripts/media_research.py` | Zero-API-key Web/News/Image/Video search (`ddgs`), static HTML image discovery, isolated anonymous JS article screenshots (host Chrome), bounded public video trimming (`yt-dlp` + `FFmpeg`), `credits.json` & `media_plan.json` |
-| **`ffmpeg-audio-cut`** | `skills/ffmpeg-audio-cut/SKILL.md` + `scripts/whisper_cut.py`, `silence_cut.py`, `beat_sync.py`, `export_draft.py` | Silence cutting, Thai/English word-level Whisper CUDA transcription, beat sync, and hybrid export (MP4 `h264_nvenc`, non-destructive CapCut Draft, FCPXML/OTIO/EDL) |
-| **`motion-graphics-router`** | `skills/motion-graphics-router/SKILL.md` | Engine selection & commands for Remotion, HyperFrames, Motion Canvas, Revideo, Manim, and FFmpeg |
+> [!TIP]
+> พิมพ์ **`/ai-video-studio`** คำสั่งเดียวในโปรเจกต์ไหนก็ได้ ระบบจะเชื่อมทุกเครื่องมือเข้าด้วยกันให้อัตโนมัติ
+
+- 🎯 **แกะสไตล์ Reference อัตโนมัติ** — ดึงโทนสี จังหวะตัดต่อ ฟอนต์ และเลย์เอาต์จากคลิปต้นแบบ (`watch`)
+- 🎙️ **ถอดเสียงไทย/อังกฤษระดับคำ** — แม่นระดับมิลลิวินาทีด้วย `faster-whisper (large-v3-turbo)` รันบน GPU RTX หรือ CPU
+- 🔍 **หาภาพ ข่าว และ B-roll ฟรีอัตโนมัติ** — ค้นหา Web/News/Images/Videos, ดึงรูปจาก HTML, แคปหน้าข่าว JS (Chrome โหมดไร้คุกกี้), ตัด B-roll ปิดเสียง + สร้าง `credits.json` และ `media_plan.json`
+- 🎨 **Motion Graphics + Camera Motion** — รองรับ **Remotion**, **HyperFrames**, **FFmpeg**, **Manim** พร้อม 2.5D Perspective, Slow Push-in, Punch-in, Ken Burns
+- ✂️ **โหมด Dual-Output สำหรับ CapCut Desktop** — ทำแยกไม่ทับ Draft เดิม ได้ทั้งไฟล์ **MP4 60fps พร้อมโพสต์** และ **Draft ใหม่ (`AI_*_V2`)** แก้ต่อได้ในโปรแกรม
+- 🔊 **มิกซ์เสียงมาตรฐาน `-14 LUFS`** — คลีนเสียงพากย์ + BGM sidechain ducking + SFX โลคัล (`earshot`) ไม่มี clipping
+- 👀 **Real-Frame QC บังคับทุกครั้ง** — ตรวจเฟรมจริง สระ/วรรณยุกต์ไทย ขอบภาพ เคอร์เซอร์ และทรานซิชันก่อนส่งงาน
 
 ---
 
-## Quick Install (Windows PowerShell)
+## 🗺️ ภาพรวมเวิร์กโฟลว์
 
-### 1. Prerequisites
-Ensure you have Python 3.11+, Node.js 22+, Git, FFmpeg/FFprobe, and `yt-dlp` on `PATH` (e.g., via `winget`):
+```mermaid
+flowchart LR
+    A["🎬 เสียงพากย์ / คลิป / Reference"] --> B["🧠 วิเคราะห์ & ถอดคำ<br/>watch + Whisper CUDA"]
+    B --> C["🔍 หาสื่อสาธารณะอัตโนมัติ<br/>media-research (0 API Key)"]
+    C --> D["✨ Motion & Camera<br/>Remotion / HyperFrames / CapCut"]
+    D --> E["🔊 มิกซ์เสียง -14 LUFS<br/>earshot + FFmpeg"]
+    E --> F["✅ ตรวจเฟรมจริง (QC)<br/>MP4 60fps + CapCut Draft"]
+```
+
+---
+
+## ⚡ ติดตั้งเร็ว (Windows)
+
+### 1️⃣ เครื่องมือพื้นฐาน (ลงเฉพาะตัวที่ยังไม่มี)
 ```powershell
 winget install Gyan.FFmpeg yt-dlp.yt-dlp
 ```
-*(If PowerShell blocks `npm.ps1` / `npx.ps1`, run once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.)*
+*(หาก PowerShell บล็อก `npm` / `npx` ให้รันครั้งเดียว: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`)*
 
-### 2. Install Global Skills, Scripts & CLI Shims
+### 2️⃣ โคลนและติดตั้งชุดสกิล + สคริปต์ทั้งหมด
 ```powershell
 git clone https://github.com/workkmnot-2001/ai-video-studio-repo.git
 cd ai-video-studio-repo
 
-# Standard install (CPU Whisper + all tools):
+# 💻 เครื่องทั่วไป (CPU):
 .\install.ps1
 
-# Or with NVIDIA RTX CUDA acceleration for faster-whisper:
+# 🚀 เครื่องที่มีการ์ดจอ NVIDIA RTX (แนะนำ):
 .\install.ps1 -WithCuda
 ```
 
-Open a **new terminal** and invoke `/ai-video-studio` in **any project workspace**.
+### 3️⃣ เปิด Terminal / แชตใหม่แล้วใช้งานได้เลย!
+พิมพ์ **`/ai-video-studio`** ในโฟลเดอร์งานไหนก็ได้ หรือเลือกก๊อปเทมเพลตจากโฟลเดอร์ [`refs/`](refs/)
 
 ---
 
-## Documentation & Prompt Templates
+## 🧩 สกิลและเครื่องมือทั้งหมด
 
-- **คู่มือใช้งานฉบับภาษาไทย:** [docs/GUIDE_TH.md](docs/GUIDE_TH.md)
-- **Workflow Architecture & JSON Contracts:** [docs/WORKFLOW_ARCHITECTURE.md](docs/WORKFLOW_ARCHITECTURE.md)
-- **Tool Compatibility & Verification Matrix:** [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md)
-- **Ready-to-Use Prompt Templates (`refs/`):**
-  - [refs/01_prompt_v1_create.md](refs/01_prompt_v1_create.md) — Create a new V1 video from voiceover/script + reference videos
-  - [refs/02_prompt_v2_upgrade.md](refs/02_prompt_v2_upgrade.md) — V2 revision & upgrade using timestamped notes (`--changed-beats`)
-  - [refs/03_prompt_capcut_dual_output.md](refs/03_prompt_capcut_dual_output.md) — Dual-Output mode for existing CapCut Drafts (MP4 + cloned V2 Draft + Camera Motion)
-  - [refs/04_prompt_media_research.md](refs/04_prompt_media_research.md) — Public media research & `beat_request.json` guide
-  - [refs/beat_request.example.json](refs/beat_request.example.json) — Example JSON input for `media-research plan-build`
+| ไอคอน | ชื่อสกิล / สคริปต์ | หน้าที่หลัก | ตำแหน่ง |
+| :---: | :--- | :--- | :--- |
+| 🎬 | **`/ai-video-studio`** | **สกิลแม่ตัวรวม** — คุมทั้ง pipeline (V1, V2 Revision, Anti-AI Slop, Camera Motion, Dual-Output, QC) | [`skills/ai-video-studio/SKILL.md`](skills/ai-video-studio/SKILL.md) |
+| 🔍 | **`media-research`** | ค้นหาสื่อสาธารณะ (Web/News/Image/Video), แคปข่าว JS, ตัด B-roll ปิดเสียง + `credits.json` & `media_plan.json` | [`skills/media-research/SKILL.md`](skills/media-research/SKILL.md) · [`scripts/media_research.py`](scripts/media_research.py) |
+| ✂️ | **`ffmpeg-audio-cut`** | ตัดช่วงเงียบ, ถอดซับ Whisper CUDA, จับจังหวะเพลง, ส่งออก MP4 / CapCut Draft / FCPXML-OTIO | [`skills/ffmpeg-audio-cut/SKILL.md`](skills/ffmpeg-audio-cut/SKILL.md) · [`scripts/`](scripts/) |
+| 🎨 | **`motion-graphics-router`** | เลือกและสั่งรันเอนจิน Motion Graphics (Remotion, HyperFrames, Motion Canvas, Revideo, Manim, FFmpeg) | [`skills/motion-graphics-router/SKILL.md`](skills/motion-graphics-router/SKILL.md) |
+
+<details>
+<summary>🛠️ <b>คลิกเพื่อดูคำสั่ง CLI ที่เรียกใช้ได้ตรงจากทุก Terminal</b></summary>
+
+```powershell
+# 🎙️ ถอดเสียงไทย/อังกฤษระดับคำ -> JSON + SRT
+whisper-local "voiceover.mp3" --language th --out-dir "work"
+
+# 🔍 ค้นหาข่าวภาษาไทย (ฟรี ไม่ใช้ API Key)
+media-research search --type news --query "AI ปัญญาประดิษฐ์ เทคโนโลยี" --region th-th --max 5
+
+# 🖼️ ดึงภาพจากลิงก์หรือสกัดภาพหลักจากหน้าบทความ
+media-research fetch-image --url "<URL>" --out "assets\scene_01\001_img.jpg"
+
+# 📸 แคปหน้าข่าว JS (ใช้ Chrome เดิมในเครื่อง โหมดไร้คุกกี้)
+media-research screenshot --url "<ARTICLE_URL>" --out "assets\scene_01\002_news.png"
+
+# 🎞️ โหลดเฉพาะช่วงวิดีโอสาธารณะแล้วตัดปิดเสียง
+media-research fetch-video --url "<VIDEO_URL>" --out "assets\scene_02\003_broll.mp4" --start 10 --end 14
+
+# 📋 รันทั้งโปรเจกต์ -> assets/scene_XX/, credits.json, media_plan.json
+media-research plan-build --request beat_request.json --project-dir .
+```
+
+</details>
 
 ---
 
-## License
-MIT — see [LICENSE](LICENSE).
+## 📝 Prompt พร้อมใช้งาน (`refs/`)
+
+| เทมเพลต | ใช้เมื่อไหร่? | ไฟล์ |
+| :--- | :--- | :--- |
+| 🆕 **สร้างคลิปใหม่ (V1)** | เริ่มตัดคลิปใหม่จากเสียงพากย์/สคริปต์ + คลิป Reference | [`refs/01_prompt_v1_create.md`](refs/01_prompt_v1_create.md) |
+| 🔁 **อัปเกรด V2 / Revision** | แก้เฉพาะช่วงเวลาที่มีโน้ต (`--changed-beats` ไม่โหลดซ้ำ) | [`refs/02_prompt_v2_upgrade.md`](refs/02_prompt_v2_upgrade.md) |
+| 🎬 **CapCut Dual-Output + Camera** | มี CapCut Draft เดิมอยู่แล้ว อยากได้ทั้ง MP4 จบ + Draft ใหม่แยกไม่ทับของเดิม | [`refs/03_prompt_capcut_dual_output.md`](refs/03_prompt_capcut_dual_output.md) |
+| 🔍 **หาสื่อล่วงหน้า (`media-research`)** | ให้ AI ช่วยเตรียมภาพ แคปข่าว B-roll + `credits.json` จาก SRT | [`refs/04_prompt_media_research.md`](refs/04_prompt_media_research.md) |
+| 📄 **ตัวอย่าง `beat_request.json`** | โครงสร้าง JSON ต้นแบบสำหรับ `media-research plan-build` | [`refs/beat_request.example.json`](refs/beat_request.example.json) |
+
+---
+
+## 📚 เอกสารและคู่มือ (`docs/`)
+
+- 🇹🇭 **[คู่มือใช้งานฉบับสมบูรณ์ (ภาษาไทย)](docs/GUIDE_TH.md)** — ขั้นตอนติดตั้ง คำสั่งทั้งหมด กฎคุณภาพ และวิธีแก้ปัญหาที่พบบ่อย
+- 🏗️ **[Workflow Architecture & JSON Contracts](docs/WORKFLOW_ARCHITECTURE.md)** — แผนผังระบบ โครงสร้าง `credits.json` / `media_plan.json` และสเปกเสียง `-14 LUFS`
+- 🧪 **[Tool Compatibility Matrix](docs/COMPATIBILITY_MATRIX.md)** — ตารางเทียบเครื่องมือ ผลทดสอบจริง และข้อจำกัดที่ทราบ
+
+---
+
+## 🔄 วิธีอัปเดตสกิลในอนาคต
+
+```powershell
+cd ai-video-studio-repo
+git pull
+.\install.ps1 -SkipVenv -SkipPath   # อัปเดตสกิล & สคริปต์ทันที (~1 วินาที)
+```
+*(หากเวอร์ชันใหม่มีเพิ่ม Python package ใน `requirements.txt` ให้รัน `.\install.ps1` แทน)*
+
+---
+
+## ⚖️ ลิขสิทธิ์และผู้จัดทำ
+
+- **AI Video Studio** พัฒนาและจัดทำโดย **[workkmnot-2001](https://github.com/workkmnot-2001)**
+- เผยแพร่ภายใต้สัญญาอนุญาต **[MIT License](LICENSE)** — Copyright © 2026 **workkmnot-2001**
+- สามารถนำไปใช้งาน แก้ไข และต่อยอดได้ภายใต้เงื่อนไข MIT License โดยคงข้อความลิขสิทธิ์และชื่อผู้จัดทำไว้

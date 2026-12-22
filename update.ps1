@@ -39,5 +39,5 @@ if ($OldReqHash -ne $NewReqHash) {
     & (Join-Path $RepoRoot "install.ps1") -SkipVenv -SkipPath
 }
 
-Write-Host "`nUpdated: v$OldVer -> v$NewVer" -ForegroundColor Green
+Write-Host "`nUpdated: v$OldVer -> v$NewVer (personal memory/ and media_library/ preserved)" -ForegroundColor Green
 Write-Host "Run .\doctor.ps1 anytime to verify your environment." -ForegroundColor Cyan

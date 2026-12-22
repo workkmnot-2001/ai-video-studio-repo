@@ -1,81 +1,57 @@
-# Workflow Architecture & Data Contracts
+# Workflow Architecture & Data Contracts (v2.0)
 
-## End-to-End Local Pipeline
+## End-to-End Professional Creative Intelligence Pipeline
 
 ```mermaid
 flowchart TD
-    IN["Inputs: Voiceover / Talking-Head MP4 / CapCut Draft + Optional Reference Videos"]
-    REF["1. Reference Analysis<br/>watch / FFmpeg contact sheets"]
-    WH["2. Speech Timing<br/>whisper_cut.py (faster-whisper large-v3-turbo CUDA)"]
-    PLAN["3. Beat Planning<br/>Group SRT into spoken ideas -> beat_request.json"]
-    MR["4. Public Media Research (Auto-Trigger)<br/>media_research.py -> assets/scene_XX/ + credits.json + media_plan.json"]
-    BUILD["5. Scene Assembly & Camera Motion<br/>Remotion / HyperFrames / FFmpeg / CapCut Dual-Output"]
-    AUD["6. Sound Design & Master<br/>earshot SFX + sidechain ducked BGM + 2-pass loudnorm (-14 LUFS)"]
-    QC["7. Real-Frame QC & V2 Revision<br/>2 fps contact sheets + key transition frames -> Fix & Re-render"]
+    IN["User Request + Voiceover / Video / CapCut Draft / Optional References"]
+    MEM["1. Style Memory Resolver<br/>style_memory.py (6-level strict priority, outside repo)"]
+    REF["2. Deep Reference Analyzer<br/>reference_analyzer.py (visual, motion, cuts, BPM, multi-ref merge)"]
+    WH["3. Speech Transcription<br/>whisper_cut.py (faster-whisper large-v3-turbo CUDA/CPU)"]
+    CD["4. Creative Director & Semantic Beats<br/>creative_director.py -> brief, beat_plan, storyboard, manifest"]
+    MR["5. Smart Media Research & Local Library<br/>media_library.py + media_research.py (0 calls on --skip-research)"]
+    MG["6. Motion Graphics & CapCut/NLE Assembly<br/>Remotion + motionPrimitives.ts / HyperFrames / CapCut Dual-Output"]
+    SD["7. Intelligent Sound Design & Mastering<br/>sound_director.py + master_audio.py (-14 LUFS, -1.5 dBTP, stems)"]
+    QC["8. Real-Frame Self-Review & Targeted Repair (<=3 cycles)<br/>self_review.py -> qc_report, quality_score, repair_log, review_summary"]
 
-    IN --> REF & WH
-    REF & WH --> PLAN
-    PLAN -->|"Uncovered beats"| MR
-    PLAN -->|"All supplied / skip (0 calls)"| BUILD
-    MR -->|"Visual inspection passed"| BUILD
-    BUILD --> AUD --> QC
+    IN --> MEM & REF & WH
+    MEM & REF & WH --> CD
+    CD -->|"Uncovered beats"| MR
+    CD -->|"All supplied / skip"| MG
+    MR -->|"Candidate eval passed"| MG
+    MG --> SD --> QC
+    QC -->|"Recoverable issue (cycle <= 3)"| QC
 ```
 
 ---
 
-## Project Asset & Attribution Contracts
+## Quality Modes
 
-### Folder Convention
-```text
-<project_dir>/
-├── beat_request.json
-├── media_plan.json
-├── assets/
-│   ├── credits.json                        # Combined project credit index
-│   ├── scene_01/
-│   │   ├── 001_<slug>.jpg
-│   │   ├── 002_<slug>.png
-│   │   └── credits.json                    # Per-scene attribution
-│   └── scene_03/
-│       ├── 004_<slug>.mp4
-│       └── credits.json
-└── exports/
-    └── final_output.mp4
-```
-
-### `credits.json` Schema
-- `source_url` **must** be the original publisher article or watch page URL (never a temporary CDN link).
-- `auto_credit_overlay` defaults to `false` so creators add on-screen credits manually unless explicitly enabled.
-
-```json
-[
-  {
-    "file": "assets/scene_01/002_thai_ai_news_headline.png",
-    "media_type": "screenshot",
-    "source_name": "Publisher Name",
-    "title": "Actual Article Headline",
-    "source_url": "https://example.org/original-article"
-  }
-]
-```
-
-### `media_plan.json` Schema
-Single source of truth consumed by Remotion / HyperFrames / FFmpeg scene builders:
-- Top-level fields: `schema_version`, `time_unit` (`"seconds"`), `fps`, `auto_credit_overlay` (`false`), `external_calls`, `placements[]`, `failures[]`.
-- Each placement entry includes:
-  - `sequence` (1..N in viewing order, independent of download order)
-  - `scene_id`, `beat_id`, `asset_id`
-  - `file` (project-relative forward-slash path, or `null` on fallback/skip)
-  - `media_type` (`image` | `screenshot` | `video`)
-  - `timeline_start`, `timeline_end`, `start_frame`, `end_frame`
-  - `source_in`, `source_out`
-  - `layer`, `crop_mode`, `placement_reason`
-  - `credit_ref`, `status` (`READY` | `REUSED` | `SUPPLIED_LOCAL` | `SKIPPED_EXPLICIT` | `FALLBACK_LOCAL`), `locked`
+| Mode | Creative Planning | Media Research | QC & Repair | Final Export Quality |
+| :--- | :--- | :--- | :--- | :--- |
+| **`FAST`** | Core brief & semantic beats | Local assets / minimal lookup | Core technical `ffprobe` + loudness | **Never silently degraded** |
+| **`BALANCED`** *(default)* | Full brief, storyboard, restraint audit | Local library + contextual public search | Real-frame contact sheets + Anti-AI Slop 2.0 + scoring | Full spec (`60fps`, `-14 LUFS`) |
+| **`PROFESSIONAL`** | Deep reference + full storyboard + motion choreography | Full candidate evaluation + local indexing | Expanded temporal QC + up to 3 targeted repair cycles | Full spec + stems / editable CapCut |
 
 ---
 
-## Audio Mastering Spec
-- **Voiceover**: Gentle `highpass=f=80`, subtle presence EQ (`3.2 kHz`, `+1.5 dB`), light compression (`ratio 2.2`, `threshold -18 dB`), `0 ms` offset.
-- **BGM**: Sidechain-ducked beneath voiceover (`sidechaincompress`), breathing up gently during pauses.
-- **SFX**: Tasteful key-moment hits only (title reveal, scene whoosh, UI click, completion chime, toggle snap); no effect stacking.
-- **Loudness**: Two-pass FFmpeg `loudnorm` targeting **`I = -14.0 LUFS`**, **`TP <= -1.5 dBTP`** (zero clipping), `48 kHz` stereo.
+## Structured JSON Contracts (Validated by `schemas/v2_schemas.json`)
+
+| Artifact | Producer | Purpose |
+| :--- | :--- | :--- |
+| `creative_brief.json` | `creative_director.py` | Content classification (18+ genres), core message, direction, locked factual numbers, avoid list |
+| `beat_plan.json` | `creative_director.py` | Meaning-driven non-uniform beats with narrative roles, visual/camera/sound justification, Thai subtitles |
+| `storyboard.json` | `creative_director.py` | Scene-by-scene composition, focal point, camera move, transition |
+| `visual_direction.json` | `creative_director.py` | Palette, safe margins (`9:16`, `16:9`, `4:5`, `1:1`), Thai typography rules |
+| `edit_decisions.json` | `creative_director.py` | 7-question human editorial judgment log & intentional restraint records |
+| `project_manifest.json` | `creative_director.py` | Versioned resumable state (`--resume` after interruption) |
+| `reference_profile.json` | `reference_analyzer.py` | Real frame/audio visual, cut rhythm, motion energy, BPM, and multi-ref role merges |
+| `media_plan.json` & `credits.json` | `media_research.py` | Sequence-ordered media placements (`--changed-beats` safe) + publisher attribution (`auto_credit_overlay: false`) |
+| `sound_plan.json` | `sound_director.py` | VO pauses/emphasis/noise floor, BGM masking audit, anti-spam SFX cue list |
+| `qc_report.json` | `self_review.py` / `qc_frames.py` | `ffprobe`, loudness, contact sheets, boundary frames, black/frozen/flicker/static-box/SRT/repetition issues |
+| `quality_score.json` | `self_review.py` | 100-point rubric separating objective scores from unassessed subjective review + critical blockers |
+| `repair_log.json` & `review_summary.md` | `self_review.py` | Cycle-by-cycle repair ledger (`<=3`) and honest delivery status |
+
+## Private Machine-Local Storage (Outside Tracked Repository)
+- `%USERPROFILE%\.gemini\antigravity\scratch\video-studio\memory\style_memory.json` — Personal/brand/client preferences (overridable via `AI_VIDEO_STUDIO_HOME`).
+- `%USERPROFILE%\.gemini\antigravity\scratch\video-studio\media_library\library_index.json` — Local verified media index (SHA-256 + dHash dedup, stale pruning, storage limits).

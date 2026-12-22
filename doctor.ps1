@@ -1,9 +1,10 @@
 <#
 .SYNOPSIS
-    Read-only health check for AI Video Studio (v1.1.0+).
+    Read-only comprehensive health check for AI Video Studio (v2.0+).
 .DESCRIPTION
-    Verifies installed version, Global Skills, Python .venv packages, CUDA DLLs,
-    host Chrome/Edge browser, and core system CLI binaries (FFmpeg, yt-dlp, Node, Python, Git).
+    Reports installed version, required & optional dependencies, rendering engines,
+    GPU acceleration & fallback modes, local media/audio/QC capabilities, Global Skills,
+    and private style-memory / media-library status.
 #>
 $ErrorActionPreference = "Continue"
 $RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -17,17 +18,20 @@ $InstVer = if (Test-Path (Join-Path $StudioRoot ".installed_version")) { (Get-Co
 $failures = 0
 
 function Report-Ok([string]$label, [string]$detail) {
-    Write-Host ("  [OK]   {0,-24} {1}" -f $label, $detail) -ForegroundColor Green
+    Write-Host ("  [OK]   {0,-26} {1}" -f $label, $detail) -ForegroundColor Green
 }
 function Report-Warn([string]$label, [string]$detail) {
-    Write-Host ("  [WARN] {0,-24} {1}" -f $label, $detail) -ForegroundColor Yellow
+    Write-Host ("  [WARN] {0,-26} {1}" -f $label, $detail) -ForegroundColor Yellow
+}
+function Report-Info([string]$label, [string]$detail) {
+    Write-Host ("  [OPT]  {0,-26} {1}" -f $label, $detail) -ForegroundColor DarkCyan
 }
 function Report-Fail([string]$label, [string]$detail) {
     $script:failures++
-    Write-Host ("  [FAIL] {0,-24} {1}" -f $label, $detail) -ForegroundColor Red
+    Write-Host ("  [FAIL] {0,-26} {1}" -f $label, $detail) -ForegroundColor Red
 }
 
-Write-Host "=== AI Video Studio Doctor ===" -ForegroundColor Cyan
+Write-Host "=== AI Video Studio Doctor (v2.0) ===" -ForegroundColor Cyan
 Write-Host "  Repo Version     : v$RepoVer"
 Write-Host "  Installed Version: v$InstVer"
 if ($InstVer -ne $RepoVer) {
@@ -42,31 +46,28 @@ foreach ($cmd in @("python", "node", "npm", "git", "ffmpeg", "ffprobe", "yt-dlp"
     if ($c) { Report-Ok $cmd $c.Source } else { Report-Fail $cmd "Not found on PATH" }
 }
 
-Write-Host "`n[2] Host Browser (Playwright Anonymous Screenshots)" -ForegroundColor Cyan
+Write-Host "`n[2] Host Browser & Rendering Engines" -ForegroundColor Cyan
 $browsers = @(
     "C:\Program Files\Google\Chrome\Application\chrome.exe",
     "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 )
 $foundBrowser = $browsers | Where-Object { Test-Path $_ } | Select-Object -First 1
-if ($foundBrowser) {
-    Report-Ok "Host Browser" $foundBrowser
-} else {
-    Report-Fail "Host Browser" "Neither Chrome nor Edge found"
+if ($foundBrowser) { Report-Ok "Host Browser" $foundBrowser } else { Report-Fail "Host Browser" "Neither Chrome nor Edge found" }
+
+foreach ($eng in @("remotion-app", "hyperframes-app", "motion-canvas-app", "revideo-app", "manim-projects")) {
+    $ep = Join-Path $StudioRoot $eng
+    if (Test-Path $ep) { Report-Ok $eng $ep } else { Report-Info $eng "Not installed (optional rendering engine)" }
 }
 
-Write-Host "`n[3] Global Skills" -ForegroundColor Cyan
+Write-Host "`n[3] Global Skills (5 Core + Optional Watch)" -ForegroundColor Cyan
 foreach ($sk in @("ai-video-studio", "hybrid-creator-capcut", "media-research", "ffmpeg-audio-cut", "motion-graphics-router")) {
     $p = Join-Path $SkillsDst "$sk\SKILL.md"
     if (Test-Path $p) { Report-Ok $sk $p } else { Report-Fail $sk "Missing (run .\install.ps1)" }
 }
 $watchPy = Join-Path $SkillsDst "watch\scripts\watch.py"
-if (Test-Path $watchPy) {
-    Report-Ok "watch (optional)" $watchPy
-} else {
-    Report-Warn "watch (optional)" "Not installed (run .\install.ps1 -WithWatch to install)"
-}
+if (Test-Path $watchPy) { Report-Ok "watch (optional)" $watchPy } else { Report-Info "watch (optional)" "Not installed (run .\install.ps1 -WithWatch)" }
 
-Write-Host "`n[4] Shared Python .venv & Packages" -ForegroundColor Cyan
+Write-Host "`n[4] Python .venv, GPU Acceleration & Optional AI Tools" -ForegroundColor Cyan
 if (-not (Test-Path $VenvPy)) {
     Report-Fail ".venv" "Missing at $VenvPy (run .\install.ps1)"
 } else {
@@ -83,10 +84,15 @@ for root in list(site.getsitepackages()) + [site.getusersitepackages()]:
             try: os.add_dll_directory(str(b))
             except Exception: pass
 
-out = {"packages": {}, "cuda_ready": False}
-for pkg in ["faster-whisper", "av", "ddgs", "playwright", "beautifulsoup4", "lxml", "pillow", "numpy", "soundfile", "requests"]:
-    try: out["packages"][pkg] = md.version(pkg)
-    except Exception: out["packages"][pkg] = None
+req = ["faster-whisper", "av", "ddgs", "playwright", "beautifulsoup4", "lxml", "pillow", "numpy", "soundfile", "requests"]
+opt = ["scipy", "librosa", "opentimelineio", "pyCapCut", "earshot", "jsonschema", "opencv-python", "scenedetect", "mediapipe", "open-clip-torch", "demucs", "paddleocr", "pythainlp"]
+out = {"required": {}, "optional": {}, "cuda_ready": False}
+for pkg in req:
+    try: out["required"][pkg] = md.version(pkg)
+    except Exception: out["required"][pkg] = None
+for pkg in opt:
+    try: out["optional"][pkg] = md.version(pkg)
+    except Exception: out["optional"][pkg] = None
 
 try:
     import ctranslate2
@@ -104,10 +110,10 @@ print(json.dumps(out))
         Report-Fail ".venv probe" "Python environment probe failed"
     } else {
         $res = $rawJson | ConvertFrom-Json
-        foreach ($prop in $res.packages.PSObject.Properties) {
+        foreach ($prop in $res.required.PSObject.Properties) {
             if ($prop.Value) {
                 if ($prop.Name -eq "av" -and ([int]($prop.Value.Split(".")[0]) -ge 17)) {
-                    Report-Warn "av" "$($prop.Value) (PyAV >=17 breaks faster-whisper decode_audio; pin av<17)"
+                    Report-Warn "av" "$($prop.Value) (PyAV >=17 bypassed safely via FFmpeg decode in whisper_cut.py)"
                 } else {
                     Report-Ok $prop.Name $prop.Value
                 }
@@ -116,18 +122,42 @@ print(json.dumps(out))
             }
         }
         if ($res.cuda_ready) {
-            Report-Ok "Whisper CUDA" "NVIDIA GPU + cuBLAS/cuDNN ready (int8_float16)"
+            Report-Ok "Whisper CUDA" "NVIDIA GPU + cuBLAS/cuDNN ready (int8_float16; CPU int8 fallback active)"
         } else {
-            Report-Warn "Whisper CUDA" "Not enabled (runs cleanly on CPU int8; pass -WithCuda for NVIDIA GPU)"
+            Report-Warn "Whisper CUDA" "Not enabled (fallback mode: CPU int8; pass -WithCuda for NVIDIA GPU)"
         }
+        $optInstalled = @()
+        $optMissing = @()
+        foreach ($prop in $res.optional.PSObject.Properties) {
+            if ($prop.Value) { $optInstalled += "$($prop.Name)==$($prop.Value)" }
+            else { $optMissing += $prop.Name }
+        }
+        if ($optInstalled.Count -gt 0) { Report-Ok "Optional Tools Installed" ($optInstalled -join ", ") }
+        if ($optMissing.Count -gt 0) { Report-Info "Optional (Builtin Fallback)" ($optMissing -join ", ") }
     }
 }
 
-Write-Host "`n[5] Shared Studio Scripts" -ForegroundColor Cyan
-foreach ($sc in @("whisper_cut.py", "media_research.py", "master_audio.py", "qc_frames.py", "silence_cut.py", "beat_sync.py", "export_draft.py")) {
+Write-Host "`n[5] Studio v2.0 Scripts, Schemas & Private Local Stores" -ForegroundColor Cyan
+$scripts = @(
+    "creative_director.py", "style_memory.py", "media_research.py", "media_library.py",
+    "reference_analyzer.py", "sound_director.py", "master_audio.py", "qc_frames.py",
+    "self_review.py", "whisper_cut.py", "silence_cut.py", "beat_sync.py", "export_draft.py"
+)
+foreach ($sc in $scripts) {
     $sp = Join-Path $StudioRoot "scripts\$sc"
     if (Test-Path $sp) { Report-Ok $sc "Ready" } else { Report-Fail $sc "Missing in $StudioRoot\scripts" }
 }
+$schemaFile = Join-Path $StudioRoot "schemas\v2_schemas.json"
+if (Test-Path $schemaFile) { Report-Ok "v2_schemas.json" "Ready" } else { Report-Warn "v2_schemas.json" "Run .\install.ps1 -SkipVenv -SkipPath" }
+$motionFile = Join-Path $StudioRoot "templates\motion\motionPrimitives.ts"
+if (Test-Path $motionFile) { Report-Ok "motionPrimitives.ts" "Ready" } else { Report-Warn "motionPrimitives.ts" "Run .\install.ps1 -SkipVenv -SkipPath" }
+
+$memDir = Join-Path $StudioRoot "memory"
+$libDir = Join-Path $StudioRoot "media_library"
+$memDetail = if (Test-Path $memDir) { "$memDir (active, outside repo)" } else { "$memDir (initialized on first use, outside repo)" }
+$libDetail = if (Test-Path $libDir) { "$libDir (active, outside repo)" } else { "$libDir (initialized on first use, outside repo)" }
+Report-Info "Style Memory Store" $memDetail
+Report-Info "Media Library Store" $libDetail
 
 Write-Host ""
 if ($failures -eq 0) {

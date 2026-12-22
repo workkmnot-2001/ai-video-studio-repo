@@ -2,6 +2,36 @@
 
 All notable changes to **AI Video Studio** (by `workkmnot-2001`) are documented in this file.
 
+## [2.0.0] - 2026-12-22
+
+### Added — Professional Creative Intelligence (All 8 Upgrade Areas)
+- **P0 — Creative Director & Semantic Beat Planner (`scripts/creative_director.py`, CLI: `creative-director`):**
+  - Automatic content classification across 18+ genres, automatic workflow routing (skips expensive stages for simple edits), and 3 quality modes (`FAST` / `BALANCED` / `PROFESSIONAL`).
+  - Generates `creative_brief.json`, non-uniform semantic `beat_plan.json`, `storyboard.json`, `visual_direction.json`, `edit_decisions.json` (7-question human editorial restraint audit), and resumable `project_manifest.json` (`--resume`).
+  - Built-in Thai subtitle natural phrase segmentation, combining-mark validator, and factual number locking.
+- **P0 — Anti-AI Slop 2.0, Self-Review & Targeted Repair (`scripts/self_review.py`, CLI: `self-review`):**
+  - Real-frame & temporal inspection on rendered videos (first/last frames, 2 fps contact sheets, black/frozen/flicker/static-outer-box detection, loudness/clipping/silence, Thai combining marks & overflow, factual number verification, and timeline repetition/slop audit).
+  - Configurable 100-point rubric (`quality_score.json`) separating objective scores from unassessed subjective review (never fabricating scores) + critical-error delivery blockers.
+  - Up to 3 automated targeted repair cycles (`repair_log.json`, `review_summary.md`), preserving original files.
+- **P0 — Smart Media Research & Local Library (`scripts/media_library.py`, CLI: `media-library`):**
+  - Real candidate evaluator (resolution, 2D Laplacian sharpness, aspect/crop fit, watermark heuristics, color distance, perceptual dHash dedup, lexical relevance, and strict rejection of metaphorical footage for documentary/factual evidence).
+  - Private persistent local media library outside tracked repo (`media_library/library_index.json`) with deduplication, stale pruning, and quota bounds.
+- **P1 — Deep Reference Analyzer (`scripts/reference_analyzer.py`, CLI: `reference-analyze`):**
+  - Analyzes real reference video frames + audio (palette, exposure, contrast, saturation, color temp, negative space, FFmpeg scene cuts & shot durations, inter-frame motion energy, librosa BPM) and merges multi-reference profiles by role (`typography`, `motion`, `color`, `sound`, `rhythm`).
+- **P1 — Professional Motion Graphics Primitives (`templates/motion/motionPrimitives.ts`):**
+  - Reusable Remotion/TypeScript primitives: curated cubic-bezier & overshoot easings, deterministic 2.5D camera rig, Thai-safe kinetic mask reveals (`paddingTop >= 24px`), staggered reveals, and zero-dead-air clip-path wipes.
+- **P1 — Personal Style Memory (`scripts/style_memory.py`, CLI: `style-memory`):**
+  - Private machine-local preference store outside tracked repo (`memory/style_memory.json`) with strict 6-level priority resolution, isolated brand/client/project/platform/temporary scopes, and full inspect/set/resolve/forget/reset/toggle/export/import commands.
+- **P1 — Intelligent Sound Design (`scripts/sound_director.py`, CLI: `sound-director` + `master_audio.py` upgrades):**
+  - Analyzes voiceover pauses, emphasis peaks, noise floor, dynamic range, and BGM masking risk to generate anti-whoosh-spam `sound_plan.json`.
+  - Extended `master_audio.py` with optional `--denoise` (`afftdn`) and `--stems-dir` (separate VO & ducked BGM stems for CapCut/NLE).
+- **Schemas, Tests & Thai Documentation:** Added `schemas/v2_schemas.json`, `refs/editorial_and_slop_v2.md`, `docs/QUALITY_CONTROL_TH.md`, and 20-scenario functional regression suite `tests/run_v2_tests.py`.
+
+### Changed
+- Upgraded all 5 existing Global Skills in-place (`ai-video-studio`, `hybrid-creator-capcut`, `media-research`, `ffmpeg-audio-cut`, `motion-graphics-router`) using progressive disclosure while keeping `/ai-video-studio` as the single entry point and preserving 100% backward compatibility.
+- Upgraded `install.ps1` (deploys schemas, motion primitives, and all 11 `.cmd` shims while preserving `memory/` and `media_library/`) and `doctor.ps1` (reports required/optional tools, rendering engines, GPU/CPU fallbacks, and local private stores).
+- Updated `docs/COMPATIBILITY_MATRIX.md` with full Section 12 open-source tool evaluation, `docs/WORKFLOW_ARCHITECTURE.md`, `docs/GUIDE_TH.md`, and `README.md`.
+
 ## [1.2.0] - 2026-12-22
 
 ### Added

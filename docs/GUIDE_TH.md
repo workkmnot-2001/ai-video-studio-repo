@@ -1,4 +1,4 @@
-# 📖 คู่มือใช้งาน AI Video Studio (`/ai-video-studio` · `v1.1.0`)
+# 📖 คู่มือใช้งาน AI Video Studio (`/ai-video-studio` · `v2.0.0`)
 
 > **จัดทำโดย:** [workkmnot-2001](https://github.com/workkmnot-2001) · **ลิขสิทธิ์:** All Rights Reserved © 2026 **workkmnot-2001** (เฉพาะส่วนตัวและผู้ได้รับอนุญาต — ห้ามแจกจ่ายต่อ)
 
@@ -47,10 +47,11 @@ cd ai-video-studio-repo
 
 | ไอคอน | สกิล | บทบาท |
 | :---: | :--- | :--- |
-| 🎬 | **`/ai-video-studio`** | ตัวแม่รวมทุกขั้นตอน — เรียกชื่อนี้ชื่อเดียวจบในทุกโปรเจกต์ |
-| 🔍 | **`media-research`** | ค้นหา Web/News/Images/Videos, ดึงรูปจาก HTML, แคปข่าว JS, ตัด B-roll ปิดเสียง + สร้าง `credits.json` และ `media_plan.json` |
-| ✂️ | **`ffmpeg-audio-cut`** | ตัดช่วงเงียบ, ถอดซับระดับคำด้วย Whisper, จับจังหวะเพลง, ส่งออก MP4 / CapCut Draft / FCPXML-OTIO |
-| 🎨 | **`motion-graphics-router`** | เลือกเอนจิน Motion Graphics ที่เหมาะสม (Remotion, HyperFrames, FFmpeg, Motion Canvas, Revideo, Manim) |
+| 🎬 | **`/ai-video-studio`** | ตัวแม่รวมทุกขั้นตอน (v2.0) — คุม Creative Director, Style Memory, Reference Analyzer, Smart Media, Motion, Sound, Self-Review & Auto-Repair |
+| 📱 | **`hybrid-creator-capcut`** | สูตรตัดคลิปแนวตั้ง `9:16` แบบ CapCut-First แยก Video Overlay โปร่งใส `.mov` ProRes 4444, ซับไทยล็อกตำแหน่ง, Zero Auto Keyframes |
+| 🔍 | **`media-research`** | ค้นหาสื่อสาธารณะ 0 API Key + `media-library` ประเมินคุณภาพ/กันภาพไม่ตรงบริบท/ดัชนีโลคัล + `credits.json` & `media_plan.json` |
+| ✂️ | **`ffmpeg-audio-cut`** | ตัดช่วงเงียบ, Whisper CUDA/CPU, `sound-director` + `master-audio` (`-14 LUFS`, stems, denoise), กฎ CapCut 10.x, FCPXML/OTIO |
+| 🎨 | **`motion-graphics-router`** | เลือกเอนจิน Motion Graphics (Remotion + `motionPrimitives.ts`, HyperFrames, FFmpeg, Motion Canvas, Revideo, Manim) |
 
 ---
 

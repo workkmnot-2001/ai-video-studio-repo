@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/workkmnot-2001/ai-video-studio-repo/schemas/v2_schemas.json",
+  "title": "AI Video Studio v2.0 Data Contracts",
+  "$defs": {
+    "creative_brief": {
+      "type": "object",
+      "required": [
+        "schema_version", "quality_mode", "workflow_route", "content_classification",
+        "platform", "aspect_ratio", "core_message", "visual_direction",
+        "camera_language", "motion_language", "sound_direction", "elements_to_avoid"
+      ],
+      "properties": {
+        "schema_version": { "type": "string" },
+        "quality_mode": { "enum": ["FAST", "BALANCED", "PROFESSIONAL"] },
+        "aspect_ratio": { "enum": ["9:16", "16:9", "1:1", "4:5"] },
+        "factual_numbers_locked": { "type": "array", "items": { "type": "string" } },
+        "elements_to_avoid": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "beat_plan": {
+      "type": "object",
+      "required": ["schema_version", "duration_s", "beat_count", "beats"],
+      "properties": {
+        "schema_version": { "type": "string" },
+        "duration_s": { "type": "number", "minimum": 0 },
+        "beat_count": { "type": "integer", "minimum": 0 },
+        "beats": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "beat_id", "scene_id", "start", "end", "duration",
+              "spoken_content", "narrative_role", "primary_visual",
+              "camera_movement", "transition", "sound_design", "editorial_justification"
+            ],
+            "properties": {
+              "start": { "type": "number", "minimum": 0 },
+              "end": { "type": "number", "minimum": 0 },
+              "duration": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "reference_profile": {
+      "type": "object",
+      "required": ["schema_version", "editorial_patterns", "design_rules", "motion_rules", "sound_rules"],
+      "properties": {
+        "schema_version": { "type": "string" },
+        "confidence": { "type": "object" }
+      }
+    },
+    "sound_plan": {
+      "type": "object",
+      "required": ["schema_version", "voiceover_analysis", "mixing_targets", "risk_audit", "sfx_cues"],
+      "properties": {
+        "mixing_targets": {
+          "type": "object",
+          "required": ["integrated_lufs", "true_peak_dbtp", "sample_rate"]
+        }
+      }
+    },
+    "quality_score": {
+      "type": "object",
+      "required": [
+        "schema_version", "assessed_points", "assessed_max_points",
+        "normalized_score_100", "critical_error_count", "unassessed_categories",
+        "eligible_for_delivery", "verdict", "categories"
+      ],
+      "properties": {
+        "normalized_score_100": { "type": "number", "minimum": 0, "maximum": 100 },
+        "critical_error_count": { "type": "integer", "minimum": 0 },
+        "eligible_for_delivery": { "type": "boolean" }
+      }
+    },
+    "repair_log": {
+      "type": "object",
+      "required": ["schema_version", "repair_enabled", "max_cycles", "cycles_executed", "cycles", "remaining_issues", "passed"],
+      "properties": {
+        "max_cycles": { "type": "integer", "minimum": 1 },
+        "cycles_executed": { "type": "integer", "minimum": 0 },
+        "passed": { "type": "boolean" }
+      }
+    },
+    "style_memory": {
+      "type": "object",
+      "required": ["schema_version", "enabled", "profiles"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "profiles": { "type": "object" }
+      }
+    },
+    "project_manifest": {
+      "type": "object",
+      "required": ["schema_version", "studio_version", "project_dir", "quality_mode", "workflow_route", "stages"],
+      "properties": {
+        "quality_mode": { "enum": ["FAST", "BALANCED", "PROFESSIONAL"] },
+        "stages": { "type": "object" }
+      }
+    }
+  }
+}

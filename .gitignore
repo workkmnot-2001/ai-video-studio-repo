@@ -19,8 +19,13 @@ tmp/
 *.mp3
 *.srt
 
-# Credentials & secrets (never commit)
+# Credentials, personal stores & secrets (never commit)
 .env
 .env.*
 *.key
 *.pem
+memory/
+media_library/
+style_memory.json
+library_index.json
+qc_*/

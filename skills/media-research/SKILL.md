@@ -1,73 +1,58 @@
 ---
 name: media-research
-description: Zero-API-key, no-login public media research, download, JS article screenshot, and bounded public video trimming (ddgs + requests/bs4 + Playwright host Chrome + yt-dlp + FFmpeg). Auto-triggers before scene assembly when a video edit has uncovered story beats, producing verified assets/scene_XX/ files, credits.json attribution, and media_plan.json.
+description: Zero-API-key, no-login Smart Public Media Research, candidate relevance/quality evaluator, local media library, JS article screenshot, and bounded public video trimming (ddgs + requests/bs4 + Playwright host Chrome + yt-dlp + FFmpeg). Auto-triggers before scene assembly for uncovered story beats, producing verified assets/scene_XX/ files, credits.json attribution, and media_plan.json.
 ---
 
-# Public Media Research & Download (Zero-API-Key, Local)
+# Smart Public Media Research & Local Library (v2.0, Zero-API-Key)
 
-Callable research and download capability integrated into the existing `video-studio` AI editing stack. The AI editor remains the creative decision-maker (story, timing, style, effects, audio).
+Callable semantic sourcing, candidate scoring, and persistent local media library integrated into `ai-video-studio`. Search local project files and the local media library **before** making external web requests.
 
-## Runtime & Entry Point
-- **Engine**: `%USERPROFILE%\.gemini\antigravity\scratch\video-studio\scripts\media_research.py`
-- **Python venv**: `%USERPROFILE%\.gemini\antigravity\scratch\video-studio\.venv\Scripts\python.exe`
-- **PATH Shim**: `media-research` (`%USERPROFILE%\.gemini\antigravity\scratch\video-studio\bin\media-research.cmd`)
-- **Zero-duplicate dependencies**: `ddgs`, `requests` + `beautifulsoup4` + `lxml` + `Pillow` + `numpy`, `playwright` (driving host Chrome/Edge — no duplicate browser install), `yt-dlp`, `ffmpeg`/`ffprobe`.
+## Runtime & Entry Points
+- **Web/Video Research CLI**: `media-research` (`%USERPROFILE%\.gemini\antigravity\scratch\video-studio\scripts\media_research.py`)
+- **Smart Evaluator & Local Library CLI**: `media-library` (`%USERPROFILE%\.gemini\antigravity\scratch\video-studio\scripts\media_library.py`)
+- **Private Local Library Storage (Outside Repo)**: `%USERPROFILE%\.gemini\antigravity\scratch\video-studio\media_library\`
+- **Zero-duplicate dependencies**: `ddgs`, `requests`, `beautifulsoup4`, `lxml`, `Pillow`, `numpy`, `playwright` (host Chrome/Edge), `yt-dlp`, `ffmpeg`/`ffprobe`.
 
-## Auto-Trigger & Handoff Rule
-Invoke automatically **after** analyzing the script/SRT/voice timing and local footage coverage, and **before** scene assembly — on any normal create or revision request (no extra keyword required):
+## Auto-Trigger & Sourcing Priority
+1. **Local project assets first**: Inspect supplied footage/images before searching externally.
+2. **Local Media Library second**: Query `media-library index-search --query "<terms>"` to reuse verified local assets without redundant downloads.
+3. **Public search third** *(only for remaining uncovered beats)*: Generate precise Thai + English queries from beat meaning, entities, locations, events, and dates.
+4. **Skip with 0 external calls** when the user skips research or all beats are covered (`--skip-research`). On revisions, pass `--changed-beats beat_1,beat_2` to preserve locked shots.
 
-1. **Skip with 0 external calls** when the user asks to skip research OR all story beats are already covered by supplied footage.
-2. **Partial coverage**: research only uncovered beats.
-3. **Revision**: pass `--changed-beats beat_id_1,beat_id_2` to preserve locked shots and reuse valid existing assets on unchanged beats.
-4. **Never trigger recursively** on internal preview renders.
+## Evidence Classification & Candidate Evaluation
+Distinguish evidence types cleanly: `literal_supporting`, `contextual_broll`, `documentary_evidence`, `historical_footage`, `illustrative_footage`, `metaphorical_footage`, `background_texture`, `actual_screenshot`, `data_visualization`.
+- **Hard Rule**: Never accept `metaphorical_footage` as `documentary_evidence`, `historical_footage`, `actual_screenshot`, or `data_visualization`.
+- **Fallback Hierarchy** when no suitable candidate passes evaluation: (1) original user footage → (2) authorized project assets → (3) primary-source material → (4) licensed media → (5) purpose-built factual typography/diagram → (6) clean continuation of original shot. Never fabricate news, quotes, logos, or financial data.
 
 ## Commands
 
 ```powershell
-$py = "%USERPROFILE%\.gemini\antigravity\scratch\video-studio\.venv\Scripts\python.exe"
-$mr = "%USERPROFILE%\.gemini\antigravity\scratch\video-studio\scripts\media_research.py"
+# 1. Search local media library first
+media-library index-search --query "office rental bangkok interior" --limit 5
 
-# 1. Search (web | news | images | videos) — Thai or English
-& $py $mr search --type images --query "AI data center server racks" --max 6
-& $py $mr search --type news --query "AI technology news" --max 6 --region th-th
-& $py $mr search --type videos --query "robotics automation factory" --max 6
+# 2. Public search (web | news | images | videos) — Thai or English
+media-research search --type images --query "modern bangkok office interior" --max 6
+media-research search --type news --query "ข่าวเทคโนโลยี AI ล่าสุด" --max 6 --region th-th
+media-research search --type videos --query "robotics automation factory" --max 6
 
-# 2. Download verified image OR extract best figure/srcset/og:image from static article HTML
-& $py $mr fetch-image --url "<image_or_article_url>" --out "assets\scene_01\001_subject.jpg"
+# 3. Fetch image / anonymous JS screenshot / bounded muted public video
+media-research fetch-image --url "<url>" --out "assets\scene_01\001_subject.jpg"
+media-research screenshot --url "<article_url>" --out "assets\scene_01\002_article.png"
+media-research fetch-video --url "<video_url>" --out "assets\scene_02\003_action.mp4" --start 2 --end 6
 
-# 3. Isolated anonymous JS-rendered article screenshot (host Chrome, zero cookies/login)
-& $py $mr screenshot --url "<article_url>" --out "assets\scene_01\002_article.png"
+# 4. Evaluate candidate relevance, sharpness, aspect fit, watermark risk & evidence match
+media-library evaluate --file "assets\scene_01\001_subject.jpg" --query "modern bangkok office" --required-evidence literal_supporting --candidate-evidence literal_supporting --aspect 9:16
 
-# 4. Public video metadata probe + bounded range download + local FFmpeg trim (muted by default)
-& $py $mr fetch-video --url "<public_video_url>" --out "assets\scene_02\003_action.mp4" --start 2 --end 6
+# 5. Index verified asset into persistent local library (deduplicated via SHA-256 + dHash)
+media-library index-add --file "assets\scene_01\001_subject.jpg" --tags "office,bangkok,interior" --source-url "https://example.org/article" --project "my_project"
 
-# 5. Beat-level plan builder -> writes assets/scene_XX/*, credits.json, and media_plan.json
-& $py $mr plan-build --request beat_request.json --project-dir "<project_dir>"
-# Optional flags: --skip-research | --changed-beats beat_2
+# 6. Beat-level plan builder -> assets/scene_XX/*, credits.json, media_plan.json
+media-research plan-build --request beat_request.json --project-dir "<project_dir>"
+# Revision flags: --skip-research | --changed-beats beat_2
 ```
 
-## Sourcing, Attribution & Safety Rules
-- **Anonymous public access only**: zero API keys, zero logins, zero cookies, zero private tokens. Never send private scripts, subtitles, or local paths to external search engines — send minimal public query terms only.
-- **No stock-license filtering**: do not filter or rank by license; **always** record attribution in `credits.json` with the original publisher/watch page `source_url` (never a temporary CDN link) and preserve any `rights_note` without claiming permission.
-- **Automatic on-screen credit overlays remain OFF** (`"auto_credit_overlay": false`) unless the user explicitly enables them.
-- **Respect blocks immediately**: never bypass login walls, paywalls, CAPTCHAs, Cloudflare challenges, or DRM. Move to the next accessible candidate or return structured `FALLBACK_LOCAL`.
-- **SSRF & file validation**: every URL and redirect hop is checked against private/loopback IP ranges; files are verified via Pillow / `ffprobe` and deduplicated by SHA-256 + perceptual dHash.
-
-## Placement & Output Schema
-- Group SRT fragments into meaningful spoken ideas (do not force 1 asset per subtitle). Use 0 extra assets when existing footage/reaction carries the beat; 1 visual per clear idea; 2–3 only for distinct steps, contrasts, or evidence.
-- Folder layout:
-  - `assets/scene_01/001_<slug>.jpg`, `assets/scene_01/002_<slug>.png`, `assets/scene_02/003_<slug>.mp4`
-  - `assets/scene_01/credits.json` (plus combined `assets/credits.json` index):
-    ```json
-    [
-      {
-        "file": "assets/scene_01/002_article.png",
-        "media_type": "screenshot",
-        "source_name": "<publisher>",
-        "title": "<actual article headline>",
-        "source_url": "https://example.org/original-article"
-      }
-    ]
-    ```
-  - `media_plan.json` at project root: `time_unit`, `fps`, `auto_credit_overlay`, `placements[]` (`sequence`, `scene_id`, `beat_id`, `asset_id`, `file`, `media_type`, `timeline_start`, `timeline_end`, `start_frame`, `end_frame`, `source_in`, `source_out`, `layer`, `crop_mode`, `placement_reason`, `credit_ref`, `status`, `locked`).
-- Always inspect downloaded images / sampled video frames visually before handing approved local files to Remotion, HyperFrames, or FFmpeg scene assembly.
+## Safety & Attribution Rules
+- Strictly anonymous: zero API keys, zero logins, zero cookies; never send private scripts or local paths to external search engines.
+- Always record original publisher/watch page `source_url` in `credits.json` (never temporary CDN URLs); leave `"auto_credit_overlay": false` unless explicitly requested.
+- Immediately skip login walls, paywalls, CAPTCHAs, Cloudflare challenges, or DRM (`BLOCKED_*`) — never bypass.
+- SSRF guard blocks private/loopback IP redirects; visually inspect every accepted image/frame before scene assembly.

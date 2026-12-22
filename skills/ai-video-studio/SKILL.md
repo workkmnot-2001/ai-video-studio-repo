@@ -1,108 +1,105 @@
 ---
 name: ai-video-studio
-description: All-in-one local AI video editing & motion graphics orchestrator (zero API keys, no logins). Unifies reference analysis (watch), Thai/English word-level Whisper CUDA transcription (ffmpeg-audio-cut), automatic public media research & attribution (media-research), Remotion/HyperFrames/FFmpeg motion graphics (motion-graphics-router), local SFX/BGM mastering at -14 LUFS (earshot), real-frame QC, and V2 timestamped revisions across any project.
+description: All-in-one local AI video editing & professional creative intelligence orchestrator (v2.0, zero API keys, no logins). Automatically routes workflows across Creative Director semantic beat planning, Personal Style Memory, Deep Reference Analysis, Whisper CUDA transcription, Smart Media Research & local library, Remotion/HyperFrames/FFmpeg/CapCut motion graphics, Intelligent Sound Design (-14 LUFS), Anti-AI Slop 2.0 real-frame self-review, and 3-cycle targeted repair.
 ---
 
-# AI Video Studio — Unified Local Editing Workflow
+# AI Video Studio v2.0 — Professional Creative Intelligence Orchestrator
 
-Single entry-point Global Skill for creating, assembling, and upgrading videos (9:16 Reels/Shorts/TikTok or 16:9 YouTube) 100% locally with zero API keys, zero logins, and zero duplicate tool installs.
+Single entry-point Global Skill (`/ai-video-studio`) for creating, editing, reviewing, and upgrading videos (`9:16`, `16:9`, `4:5`, `1:1`) 100% locally with zero mandatory API keys, zero logins, and zero duplicate installs.
 
-## Child Skills & Existing Shared Runtimes (Reuse Only — Never Reinstall)
-- **Analyze Reference**: `watch` (`%USERPROFILE%\.gemini\config\skills\watch\SKILL.md`, `WATCH_ENGINE=local`)
-- **Audio, Whisper CUDA & Cuts**: `ffmpeg-audio-cut` (`%USERPROFILE%\.gemini\config\skills\ffmpeg-audio-cut\SKILL.md`)
+## Child Skills, Shared Runtimes & CLI Tools (Reuse Only)
+- **Analyze Reference**: `watch` (`%USERPROFILE%\.gemini\config\skills\watch\SKILL.md`) + `reference-analyze` (`reference_analyzer.py`)
+- **Creative Direction & Style Memory**: `creative-director` (`creative_director.py`), `style-memory` (`style_memory.py`)
+- **Audio, Whisper CUDA & Intelligent Sound**: `ffmpeg-audio-cut` (`%USERPROFILE%\.gemini\config\skills\ffmpeg-audio-cut\SKILL.md`) + `whisper-local`, `sound-director`, `master-audio`, `earshot`
 - **Hybrid Creator CapCut Handoff**: `hybrid-creator-capcut` (`%USERPROFILE%\.gemini\config\skills\hybrid-creator-capcut\SKILL.md`)
-- **Public Media Research**: `media-research` (`%USERPROFILE%\.gemini\config\skills\media-research\SKILL.md`)
-- **Motion Graphics Engines**: `motion-graphics-router` (`remotion-best-practices`, `hyperframes`, `Manim`, `FFmpeg`)
-- **Local Sound Design**: `earshot` MCP / CLI + `FFmpeg` two-pass `loudnorm`
-- **Shared Python Venv (CUDA auto-detect + CPU fallback)**: `%USERPROFILE%\.gemini\antigravity\scratch\video-studio\.venv\Scripts\python.exe`
-- **Shared Scripts**: `%USERPROFILE%\.gemini\antigravity\scratch\video-studio\scripts\` (`whisper_cut.py`, `silence_cut.py`, `beat_sync.py`, `export_draft.py`, `media_research.py`, `master_audio.py`, `qc_frames.py`)
-- **CLI Shims on User PATH**: `whisper-local`, `media-research`, `master-audio`, `qc-frames`, `watch-video`, `hyperframes`, `ffmpeg`, `ffprobe`, `yt-dlp`, `npm`, `npx`
+- **Smart Media Research & Library**: `media-research` (`%USERPROFILE%\.gemini\config\skills\media-research\SKILL.md`) + `media-research`, `media-library`
+- **Motion Graphics Engines**: `motion-graphics-router` (`%USERPROFILE%\.gemini\config\skills\motion-graphics-router\SKILL.md`) + `templates/motion/motionPrimitives.ts`
+- **Self-Review & Targeted Repair**: `qc-frames` (`qc_frames.py`), `self-review` (`self_review.py`)
+- **Shared Python Venv**: `%USERPROFILE%\.gemini\antigravity\scratch\video-studio\.venv\Scripts\python.exe` (CUDA auto-detect + CPU fallback)
+- **Private Local Data (Outside Tracked Repo)**: `%USERPROFILE%\.gemini\antigravity\scratch\video-studio\memory\` & `media_library\`
 
 ---
 
-## Core Craft Principles (Design First, Anti-AI Slop)
-- **Design first, code second**: Listen to the narration, identify each beat's purpose, choose one clear focal point, and then pick the right medium. Let shots breathe; use motion graphics, split screens, UI, VFX, SFX, and cutaways only when they clarify a point or create an intentional emotional beat. The user's active creative brief always overrides defaults.
-- **Anti-AI Slop Review**:
-  - Ask what the viewer should notice and what the visual adds to the voice. If a graphic could fit an unrelated script unchanged, redesign it around the specific subject or remove it.
-  - Avoid generic dashboards, empty cards, fake commands, decorative clicks, unrelated stock footage, redundant text, arbitrary glow, and repeated animation presets. Keep functional UI and expressive effects only where the story calls for them.
-  - **No Static Single-Frame Box Trap**: Never lock the whole video inside one frozen outer frame/skin (e.g. a static device/console/card occupying >50% of the screen while only swapping an inner box like PowerPoint). Translate moodboards (Hardware, NLE, Editorial, 3D) into **multi-angle cinematography** (Macro Close-up → Zoom-Through into full-screen content → Angle Cut → Pull-back Reveal) so primary visuals breathe full-screen.
-  - **No Fake Flat-CSS Photorealistic 3D/Hardware**: Do not force plain CSS `linear-gradient`/`box-shadow` to imitate photorealistic 3D/industrial hardware materials across an entire video. Use real rendered assets/3D/Blender/Manim, clean editorial vector craft, or brief macro accents rather than flat CSS skins.
-  - Prefer real project media, genuine interface details, and original visual compositions. Reuse verified assets first; for missing media, use authorized research tools, verify usage rights, and record sources. Never fabricate results, citations, or screenshots; label illustrative data clearly.
-  - Match light, shadow, scale, perspective, and occlusion across layers; give moving objects believable weight; time reveals to spoken emphasis and gestures; carry actions across cuts; use silence/holds intentionally while keeping dialogue intelligible.
+## Automatic Workflow Routing & Quality Modes
+
+Detect intent from the user's request and invoke **only** the required stages (never run a full production pipeline for a simple subtitle fix or audio master):
+- Supported routes: `full_production`, `targeted_repair` (V2 revision), `reference_analysis`, `capcut_upgrade`, `motion_graphics`, `subtitle_only`, `media_research`, `audio_mastering`, `quality_review`, `long_to_short`.
+- **Quality Modes**:
+  - `FAST`: Lightweight planning, low-res preview, core technical QC.
+  - `BALANCED` *(default)*: Full Creative Director brief, contextual media evaluation, standard Anti-AI Slop & real-frame QC.
+  - `PROFESSIONAL`: Deep reference analysis, full storyboard + motion choreography, expanded temporal QC, and up to 3 targeted repair cycles.
+  - Never silently degrade final delivery quality because a preview mode was used.
 
 ---
 
-## Standard End-to-End Pipeline (V1 Build)
+## Core Craft Principles (Meaning Before Motion, Anti-AI Slop 2.0)
+- **Design first, code second**: Understand core message, audience, platform, speaker energy, and factual numbers before creating graphics.
+- **Human Editorial Restraint**: Before adding any graphic, effect, or cutaway, ask if it improves understanding, supports narrative, strengthens emotion, directs attention, or provides real evidence. Keeping original speaker footage, clean hard cuts, holds, and silence is often stronger than adding graphics.
+- **Anti-AI Slop 2.0 Guardrails**:
+  - Avoid unjustified floating rounded cards, fake dashboards/terminals, decorative clicks, generic glassmorphism, cheap neon glow, random particles/HUDs, overused arrows, constant camera zoom/shake, whoosh-on-every-cut, identical scene durations, repeated layouts/transitions, and full-screen text on every sentence (allow only when explicitly justified by brief/brand/reference).
+  - **No Static Single-Frame Box Trap**: Never lock the whole video inside one frozen outer frame/skin (>50% of screen) swapping only an inner box. Use multi-angle cinematography (Macro → Full-screen Zoom-Through → Angle Cut → Pull-back).
+  - **No Fake Flat-CSS Photorealistic 3D/Hardware**: Use real assets, clean editorial vector craft, or actual 3D renders instead of flat CSS box-shadow skins.
+  - **No Hard-Cut Slide-Flipping & Zero Duplicate Copy**: Use purposeful motion/overlaps for screen changes and never repeat identical headline/CTA copy in two zones of the same frame.
+  - **Factual Integrity**: Never fabricate real-world footage, statistics, news, quotes, logos, or financial figures; never use metaphorical footage as documentary evidence.
+- **Thai Language Optimization**: Protect Thai vowels/tone marks (`paddingTop >= 24px`, zero orphaned combining marks, no unsupported glyphs like `→`/`⚠` in `LINE Seed Sans TH App`), natural 1-line ~4–5 word phrase breaks on `9:16`, locked safe position, no face obstruction.
 
-Execute stages in order without asking for routine confirmations; stop and ask only if a required brand asset/logo is missing or a genuine blocker occurs.
+---
 
-### 1. Analyze Reference & Voiceover
-1. Inspect supplied reference video(s) with `watch` (or FFmpeg contact sheets) to extract color palette, typography hierarchy, pacing (1–3s visual beats), masked/kinetic text treatments, and transitions. Adapt layout cleanly if target aspect ratio differs (e.g., 9:16 ↔ 16:9).
-2. Transcribe voiceover or talking-head footage locally with word-level timestamps (`faster-whisper large-v3-turbo` on CUDA):
+## Personal Style Memory Priority Order (Strict)
+Resolve local preferences via `style-memory resolve` before planning:
+1. Current explicit user instructions *(ALWAYS wins)*
+2. Current project-specific / temporary requirements
+3. Current approved brand or client profile *(strictly isolated per brand)*
+4. Current approved reference profile
+5. Approved global / platform preferences
+6. System defaults
+
+Never let stored memory override current instructions; never auto-promote a one-time revision into a global rule without user approval.
+
+---
+
+## Default Production Pipeline (Resumable via `project_manifest.json`)
+
+1. **Inspect Project & Load Style Memory**: Check local assets, protect all original media & CapCut drafts, resolve preferences (`style-memory resolve`).
+2. **Deep Reference Analysis** *(when reference(s) provided)*:
    ```powershell
-   whisper-local "<voiceover_or_video>" --language th --out-dir "<work_dir>"
+   reference-analyze analyze "<ref.mp4>" --role general --out "<project_dir>\reference_profile.json"
    ```
-   *(Use `--language auto` or `en` when appropriate.)*
-
-### 2. Plan Word-Synced Scene Timeline
-- Group SRT/Whisper fragments into meaningful spoken ideas (do not force 1 asset per subtitle line).
-- Map exact `timeline_start` / `timeline_end` so every headline, UI interaction, and cut lands **on the spoken word**.
-- Identify supplied/locked local shots vs uncovered beats.
-
-### 3. Public Media Research & Download (Auto-Trigger Before Assembly)
-- **Automatically run `media-research`** once before scene assembly whenever beats lack visuals (images, news/article JS screenshots, muted public video B-roll):
-  ```powershell
-  media-research plan-build --request beat_request.json --project-dir "<project_dir>"
-  ```
-- **Skip rule**: If all footage is supplied or the user skips research, make **0 external calls** (`--skip-research`).
-- **Revision rule**: Pass `--changed-beats beat_id_1,...` to reuse valid assets and preserve locked shots.
-- **Verification & Attribution**: Visually inspect every downloaded image, screenshot, and sampled video frame before accepting. Store accepted files under `assets/scene_XX/001_<slug>.<ext>`, keep per-scene `credits.json` with original publisher/watch page `source_url` (never temporary CDN URLs), leave `auto_credit_overlay: false` unless requested, and keep `media_plan.json` linked to the real scene builder.
-- **Safety**: Strictly anonymous (no API keys, no cookies, no logins). Immediately skip paywalls, CAPTCHAs, Cloudflare challenges, or DRM without bypassing. Never invent fake logos, statistics, or article text.
-
-### 4. Build Motion Graphics & Scene Assembly
-- Choose engine via `motion-graphics-router` (default **Remotion** for word-synced Reels/YouTube with React + `media_plan.json` consumption, **HyperFrames** for HTML/CSS/GSAP, **FFmpeg** for fast cuts, or **CapCut/FCPXML/OTIO** via `export_draft.py` when NLE handoff is requested).
-- **Dual-Output Safe Mode (when requested with existing CapCut Drafts or clips)**: Never overwrite the original draft. Clone/create a **new separate draft** (e.g., `AI_<name>_V2`) with layered editable tracks (talking-head + transparent ProRes 4444 `.mov` motion overlays + public media B-roll + SFX + keyframed camera motion) **AND** render a finished, ready-to-upload **60fps MP4** (`-14 LUFS`) in `exports/`.
-- **Visual Craft Standards**:
-  - **Show, don't just write**: Use official SVG/PNG logos, real UI/browser mockups, real public screenshots/B-roll, or clean studio visuals instead of plain text slides.
-  - **Zero dead-air transitions**: Overlap `<Sequence>` windows during wipes, iris morphs, or depth-of-field dissolves so no blank/empty transition frame ever appears.
-  - **No Hard-Cut Slide-Flipping & Zero Duplicate Copy**: Every beat/headline/screen change must use intentional motion or overlapping transitions (never abrupt PowerPoint-like text swaps), and never repeat the same headline or CTA in two separate zones on the same frame.
-  - **Camera Motion Choreography**:
-    - *Remotion / HyperFrames*: Apply subtle intentional camera moves (`scale` push-in `1.00 → 1.06`, gentle Ken Burns pan on stills/screenshots, macro zoom-in on UI clicks/headlines, spring whip-pan/zoom cuts, and subtle 2.5D perspective drift) with eased curves — never constant shaky motion or motion sickness.
-    - *CapCut Desktop Drafts (`draft_content.json`)*: Add smooth keyframed punch-in (`100% → 108%` on hook/emphasis beats), slow push-in (`100% → 105%` across talking-head segments), and Ken Burns pan/zoom on B-roll/image overlay tracks **while preserving the base `clip.crop` framing and safe anchor** (adjust only keyframes/scale within safe bounds).
-  - **Thai Typography Safety**: Embed local Thai fonts (`LINE Seed Sans TH`, `IBM Plex Sans Thai`, `Prompt`, `Anuphan`, or `Tahoma`) and add generous vertical mask padding (`paddingTop >= 20px`) so stacked Thai tone marks (`ั่`, `ี่`, `ึ`) never clip.
-  - **No persistent full-video subtitles** unless the user explicitly asks for them.
-  - **Restrained polish**: Smooth springs, subtle 2.5D perspective, clean negative space, one clear focal point per beat — no cheap neon glow or clutter.
-
-### 5. Sound Design & Audio Mastering
-- Keep original voiceover crystal clear and 0 ms in sync (gentle highpass `80 Hz`, light presence EQ, gentle compression).
-- Layer mood-matched local BGM (`earshot` and/or local synthesis) with **sidechain ducking** (`sidechaincompress`) under voiceover so music lifts subtly in pauses.
-- Place subtle `earshot` SFX only on key moments (opening hit, transitions, UI clicks, completion chime, toggle snap) — never stack effects.
-- Master with two-pass FFmpeg `loudnorm` to **`-14.0 LUFS`**, True Peak **`-1.5 dBTP`** (zero clipping) using the reusable CLI:
-  ```powershell
-  master-audio --vo "<voiceover>" --bgm "<bgm>" --sfx "<hit.wav@0.0:-14>" --out "master_mix.wav"
-  ```
-
-### 6. Render & Real-Frame Quality Control (Mandatory)
-1. Typecheck (`npx tsc --noEmit`) and render final MP4 (`1080×1920` or `1920×1080`, `60 fps`, `H.264 CRF 18`, `AAC 48 kHz 192k`).
-2. Verify streams, loudness, and extract 2 fps contact sheets + key beat/transition PNGs in one command:
+   Supports multi-reference role merging (`typography`, `motion`, `color`, `sound`, `rhythm`) without cloning protected scenes.
+3. **Speech Transcription & Alignment** *(when speech audio exists)*:
    ```powershell
-   qc-frames "<rendered.mp4>" --timestamps "0.5,3.18,6.10" --out-dir "<qc_dir>"
+   whisper-local "<voiceover_or_video>" --language th --out-dir "<project_dir>"
    ```
-3. **Visually inspect real rendered frames and playback at phone size with sound** for:
-   - Focal hierarchy, pacing, repeated layouts, and motion continuity
-   - Blank or abrupt transition frames
-   - Overlapping or clipped text / Thai tone marks / platform safe zones
-   - Misaligned cursors, lighting/perspective mismatches, unblended image edges, or cropped ad banners
-   - Wrong logos, unverified claims/stats, cluttered screens, or audio/video desync
-   - **Static-Box / Cramped-Content FAIL Gate**: When auditing 2 fps contact sheets, automatically treat the render as **FAIL (must redesign before delivery)** if the outer frame/layout stays visually static for >2 consecutive scenes, if primary content is cramped into <50% of the canvas inside decorative chrome, or if identical headline copy repeats on the same frame
-   - Side-by-side comparison against any available references
-4. Fix every weak shot or defect found, re-render, re-inspect affected frames, report what was verified and any remaining issues, and clean up disposable temp files.
+4. **Creative Director & Semantic Beat Planning** *(mandatory before assembly)*:
+   ```powershell
+   creative-director --project-dir "<project_dir>" --transcript "<name>.transcript.json" --aspect 9:16 --quality-mode BALANCED
+   ```
+   Produces `creative_brief.json`, non-uniform semantic `beat_plan.json`, `storyboard.json`, `visual_direction.json`, `edit_decisions.json`, and resumable `project_manifest.json` (pass `--resume` after interruption).
+5. **Smart Media Research & Local Library** *(auto-triggered only for uncovered beats)*:
+   - Search local project assets and `media-library index-search` first.
+   - Run `media-research plan-build --request beat_request.json --project-dir "<project_dir>"` (use `--skip-research` for 0 external calls; `--changed-beats` for revisions).
+   - Evaluate candidates with `media-library evaluate` (resolution, sharpness, crop fit, watermark check, semantic/evidence match, dHash dedup) and index approved files with `media-library index-add`.
+6. **Scene Assembly & Motion Graphics**:
+   - Route via `motion-graphics-router` (Remotion with `templates/motion/motionPrimitives.ts`, HyperFrames, FFmpeg, Manim, or CapCut via `hybrid-creator-capcut` / `export_draft.py`).
+   - Preserve Dual-Output Safe Mode (never overwrite pre-existing CapCut drafts; confirm `CapCut.exe` closed before draft writes).
+7. **Intelligent Sound Design & Mastering**:
+   ```powershell
+   sound-director --vo "<voiceover>" --bgm "<bgm>" --beat-plan "<project_dir>\beat_plan.json" --out "<project_dir>\sound_plan.json"
+   master-audio --vo "<voiceover>" --bgm "<bgm>" --out "<project_dir>\master_mix.wav" --stems-dir "<project_dir>\stems"
+   ```
+   Dialogue-first `-14.0 LUFS` / `-1.5 dBTP`, sidechain ducking, anti-whoosh-spam, natural music fades, optional `--denoise` and stems.
+8. **Real-Frame Self-Review & Targeted Repair Loop (Mandatory Before Delivery)**:
+   ```powershell
+   self-review "<rendered.mp4>" --out-dir "<project_dir>\qc" --srt "<sub.srt>" --beat-plan "<project_dir>\beat_plan.json" --storyboard "<project_dir>\storyboard.json" --creative-brief "<project_dir>\creative_brief.json" --repair --max-cycles 3
+   ```
+   - Inspects first/last frames, 2 fps contact sheets, black/frozen/flicker/static-box frames, loudness/clipping, Thai subtitle integrity, factual numbers, and timeline repetition.
+   - Outputs `qc_report.json`, `quality_score.json` (separating objective scores from unassessed subjective review — never fabricating scores), `repair_log.json`, and `review_summary.md`.
+   - Visually inspect contact sheets & boundary frames with `read_file`. Critical errors block delivery regardless of score. If unresolved after 3 cycles, preserve the best verified preview and report remaining issues honestly.
 
 ---
 
-## V2 Upgrade / Revision Mode
-When the user provides timestamped feedback (e.g., `[0:03] ...`, `[0:12] ...`) or asks for a V2 upgrade:
-1. Audit the current render via 2 fps contact sheets + user notes.
-2. Fix every noted timestamp first, then elevate visual cleanliness (stronger focal point, more negative space, tighter word-synced pacing, smoother springs/2.5D motion, `-14 LUFS` audio).
-3. Reuse unchanged researched media via `media-research plan-build --changed-beats ...` and preserve locked shots.
-4. Re-render, inspect real frames across all changed timestamps, and report the final MP4 path, changes made, and checks verified.
+## V2 Revision / Targeted Repair Mode
+When given timestamped feedback or `--changed-beats`:
+1. Audit current output via `self-review` + user notes.
+2. Repair only affected beats, preserving locked shots, user CapCut edits, and cached assets (`--changed-beats`).
+3. Re-render, re-validate real frames, report verified fixes and remaining limitations, and record only explicitly approved preferences into `style-memory`.

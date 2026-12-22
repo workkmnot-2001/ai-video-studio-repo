@@ -62,6 +62,8 @@ def main() -> int:
     parser.add_argument("--target-lufs", type=float, default=-14.0, help="Target integrated loudness in LUFS (default: -14.0)")
     parser.add_argument("--target-tp", type=float, default=-1.5, help="Target true peak in dBTP (default: -1.5)")
     parser.add_argument("--sample-rate", type=int, default=48000, help="Output sample rate (default: 48000)")
+    parser.add_argument("--denoise", action="store_true", help="Apply gentle FFT voice noise reduction (afftdn)")
+    parser.add_argument("--stems-dir", type=Path, default=None, help="Optional directory to export separate VO/BGM/SFX stems")
     parser.add_argument("--out", type=Path, required=True, help="Output mastered WAV/MP3/M4A path")
     args = parser.parse_args()
 
@@ -79,6 +81,7 @@ def main() -> int:
     filter_parts: list[str] = []
     mix_labels: list[str] = ["[vo_out]"]
 
+    denoise_chain = "afftdn=nf=-28:tn=1," if args.denoise else ""
     if args.bgm is not None:
         bgm_path = args.bgm.resolve()
         if not bgm_path.is_file():
@@ -87,7 +90,7 @@ def main() -> int:
         inputs += ["-i", str(bgm_path)]
         filter_parts.append(
             f"[0:a]aformat=sample_rates={args.sample_rate}:channel_layouts=stereo,"
-            f"highpass=f=80,equalizer=f=3200:t=q:w=1.4:g=1.5,"
+            f"{denoise_chain}highpass=f=80,equalizer=f=3200:t=q:w=1.4:g=1.5,"
             f"acompressor=threshold=-18dB:ratio=2.2:attack=10:release=120:makeup=1.5,"
             f"apad=whole_dur={total_dur:.3f},asplit=2[vo_out][vo_sc]"
         )
@@ -105,7 +108,7 @@ def main() -> int:
     else:
         filter_parts.append(
             f"[0:a]aformat=sample_rates={args.sample_rate}:channel_layouts=stereo,"
-            f"highpass=f=80,equalizer=f=3200:t=q:w=1.4:g=1.5,"
+            f"{denoise_chain}highpass=f=80,equalizer=f=3200:t=q:w=1.4:g=1.5,"
             f"acompressor=threshold=-18dB:ratio=2.2:attack=10:release=120:makeup=1.5,"
             f"apad=whole_dur={total_dur:.3f}[vo_out]"
         )
@@ -169,6 +172,33 @@ def main() -> int:
         k0, k1 = raw2.rfind("{"), raw2.rfind("}")
         m2 = json.loads(raw2[k0 : k1 + 1])
 
+    stems_written: dict[str, str] = {}
+    if args.stems_dir is not None:
+        sdir = args.stems_dir.resolve()
+        sdir.mkdir(parents=True, exist_ok=True)
+        vo_stem = sdir / "vo_clean_stem.wav"
+        subprocess.check_call(
+            [
+                "ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(vo_path),
+                "-af", f"aformat=sample_rates={args.sample_rate}:channel_layouts=stereo,{denoise_chain}highpass=f=80,equalizer=f=3200:t=q:w=1.4:g=1.5,acompressor=threshold=-18dB:ratio=2.2:attack=10:release=120:makeup=1.5,apad=whole_dur={total_dur:.3f},atrim=0:{total_dur:.3f}",
+                "-c:a", "pcm_s16le", str(vo_stem),
+            ]
+        )
+        stems_written["vo"] = str(vo_stem)
+        if args.bgm is not None:
+            bgm_stem = sdir / "bgm_ducked_stem.wav"
+            fade_out_st = max(0.0, total_dur - 0.65)
+            sc_fc = (
+                f"[0:a]aformat=sample_rates={args.sample_rate}:channel_layouts=stereo,apad=whole_dur={total_dur:.3f}[vs];"
+                f"[1:a]aformat=sample_rates={args.sample_rate}:channel_layouts=stereo,aloop=loop=-1:size=2e+09,atrim=0:{total_dur:.3f},"
+                f"highpass=f=45,lowpass=f=4800,volume={args.bgm_db}dB,afade=t=in:st=0:d=0.35,afade=t=out:st={fade_out_st:.3f}:d=0.65[bp];"
+                f"[bp][vs]sidechaincompress=threshold=0.022:ratio=5.5:attack=14:release=220:makeup=1,atrim=0:{total_dur:.3f}[bd]"
+            )
+            subprocess.check_call(
+                ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(vo_path), "-i", str(args.bgm.resolve()), "-filter_complex", sc_fc, "-map", "[bd]", "-c:a", "pcm_s16le", str(bgm_stem)]
+            )
+            stems_written["bgm"] = str(bgm_stem)
+
     result = {
         "ok": True,
         "output": str(out_path),
@@ -176,6 +206,8 @@ def main() -> int:
         "sample_rate": args.sample_rate,
         "sfx_count": len(args.sfx),
         "has_bgm": args.bgm is not None,
+        "denoise": args.denoise,
+        "stems": stems_written,
         "input_lufs": float(m["input_i"]),
         "output_lufs": float(m2["output_i"]),
         "true_peak_dbtp": float(m2["output_tp"]),

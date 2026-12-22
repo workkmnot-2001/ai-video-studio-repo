@@ -10,6 +10,7 @@ Single entry-point Global Skill for creating, assembling, and upgrading videos (
 ## Child Skills & Existing Shared Runtimes (Reuse Only — Never Reinstall)
 - **Analyze Reference**: `watch` (`%USERPROFILE%\.gemini\config\skills\watch\SKILL.md`, `WATCH_ENGINE=local`)
 - **Audio, Whisper CUDA & Cuts**: `ffmpeg-audio-cut` (`%USERPROFILE%\.gemini\config\skills\ffmpeg-audio-cut\SKILL.md`)
+- **Hybrid Creator CapCut Handoff**: `hybrid-creator-capcut` (`%USERPROFILE%\.gemini\config\skills\hybrid-creator-capcut\SKILL.md`)
 - **Public Media Research**: `media-research` (`%USERPROFILE%\.gemini\config\skills\media-research\SKILL.md`)
 - **Motion Graphics Engines**: `motion-graphics-router` (`remotion-best-practices`, `hyperframes`, `Manim`, `FFmpeg`)
 - **Local Sound Design**: `earshot` MCP / CLI + `FFmpeg` two-pass `loudnorm`
@@ -24,6 +25,8 @@ Single entry-point Global Skill for creating, assembling, and upgrading videos (
 - **Anti-AI Slop Review**:
   - Ask what the viewer should notice and what the visual adds to the voice. If a graphic could fit an unrelated script unchanged, redesign it around the specific subject or remove it.
   - Avoid generic dashboards, empty cards, fake commands, decorative clicks, unrelated stock footage, redundant text, arbitrary glow, and repeated animation presets. Keep functional UI and expressive effects only where the story calls for them.
+  - **No Static Single-Frame Box Trap**: Never lock the whole video inside one frozen outer frame/skin (e.g. a static device/console/card occupying >50% of the screen while only swapping an inner box like PowerPoint). Translate moodboards (Hardware, NLE, Editorial, 3D) into **multi-angle cinematography** (Macro Close-up → Zoom-Through into full-screen content → Angle Cut → Pull-back Reveal) so primary visuals breathe full-screen.
+  - **No Fake Flat-CSS Photorealistic 3D/Hardware**: Do not force plain CSS `linear-gradient`/`box-shadow` to imitate photorealistic 3D/industrial hardware materials across an entire video. Use real rendered assets/3D/Blender/Manim, clean editorial vector craft, or brief macro accents rather than flat CSS skins.
   - Prefer real project media, genuine interface details, and original visual compositions. Reuse verified assets first; for missing media, use authorized research tools, verify usage rights, and record sources. Never fabricate results, citations, or screenshots; label illustrative data clearly.
   - Match light, shadow, scale, perspective, and occlusion across layers; give moving objects believable weight; time reveals to spoken emphasis and gestures; carry actions across cuts; use silence/holds intentionally while keeping dialogue intelligible.
 
@@ -62,6 +65,7 @@ Execute stages in order without asking for routine confirmations; stop and ask o
 - **Visual Craft Standards**:
   - **Show, don't just write**: Use official SVG/PNG logos, real UI/browser mockups, real public screenshots/B-roll, or clean studio visuals instead of plain text slides.
   - **Zero dead-air transitions**: Overlap `<Sequence>` windows during wipes, iris morphs, or depth-of-field dissolves so no blank/empty transition frame ever appears.
+  - **No Hard-Cut Slide-Flipping & Zero Duplicate Copy**: Every beat/headline/screen change must use intentional motion or overlapping transitions (never abrupt PowerPoint-like text swaps), and never repeat the same headline or CTA in two separate zones on the same frame.
   - **Camera Motion Choreography**:
     - *Remotion / HyperFrames*: Apply subtle intentional camera moves (`scale` push-in `1.00 → 1.06`, gentle Ken Burns pan on stills/screenshots, macro zoom-in on UI clicks/headlines, spring whip-pan/zoom cuts, and subtle 2.5D perspective drift) with eased curves — never constant shaky motion or motion sickness.
     - *CapCut Desktop Drafts (`draft_content.json`)*: Add smooth keyframed punch-in (`100% → 108%` on hook/emphasis beats), slow push-in (`100% → 105%` across talking-head segments), and Ken Burns pan/zoom on B-roll/image overlay tracks **while preserving the base `clip.crop` framing and safe anchor** (adjust only keyframes/scale within safe bounds).
@@ -90,6 +94,7 @@ Execute stages in order without asking for routine confirmations; stop and ask o
    - Overlapping or clipped text / Thai tone marks / platform safe zones
    - Misaligned cursors, lighting/perspective mismatches, unblended image edges, or cropped ad banners
    - Wrong logos, unverified claims/stats, cluttered screens, or audio/video desync
+   - **Static-Box / Cramped-Content FAIL Gate**: When auditing 2 fps contact sheets, automatically treat the render as **FAIL (must redesign before delivery)** if the outer frame/layout stays visually static for >2 consecutive scenes, if primary content is cramped into <50% of the canvas inside decorative chrome, or if identical headline copy repeats on the same frame
    - Side-by-side comparison against any available references
 4. Fix every weak shot or defect found, re-render, re-inspect affected frames, report what was verified and any remaining issues, and clean up disposable temp files.
 

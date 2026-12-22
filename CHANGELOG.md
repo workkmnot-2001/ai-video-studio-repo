@@ -2,6 +2,20 @@
 
 All notable changes to **AI Video Studio** (by `workkmnot-2001`) are documented in this file.
 
+## [1.2.0] - 2026-12-22
+
+### Added
+- **New Global Skill — `hybrid-creator-capcut`:** Folder-agnostic vertical `9:16` (`1080×1920`, `60 fps`) CapCut-First editing workflow with separated transparent ProRes 4444 `.mov` video overlays (`elements_video_kit/`), zero auto camera keyframes, locked empty `Track 0` (`attribute = 4`), mobile-bold scale, fixed 1-line Thai subtitle styling (`transform_y = -0.64`), and native CapCut effects boundary.
+- **Anti-Static-Box & QC FAIL Gate (`skills/ai-video-studio/SKILL.md`):**
+  - Added **No Static Single-Frame Box Trap** (multi-angle cinematography over frozen outer frames).
+  - Added **No Fake Flat-CSS Photorealistic 3D/Hardware**.
+  - Added **No Hard-Cut Slide-Flipping & Zero Duplicate Copy**.
+  - Added **Static-Box / Cramped-Content FAIL Gate** for 2 fps contact sheet audits.
+- **CapCut Desktop 10.x Technical Guardrails (`skills/ffmpeg-audio-cut/SKILL.md`):** Documented close-before-write safety, safe non-destructive patching with dynamic track detection, `render_index_track_mode_on` ascending layer order, independent Thai subtitle font metadata, `pyCapCut` `KFTypeScaleX -> KFTypeScaleY` keyframe clone fix, and `_fastseek.mp4` (`-g 15 -bf 0 -tune fastdecode`).
+
+### Changed
+- Added `hybrid-creator-capcut` to `doctor.ps1`, `release.ps1`, and `ai-video-studio` Child Skills.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added

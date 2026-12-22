@@ -55,7 +55,7 @@ if ($foundBrowser) {
 }
 
 Write-Host "`n[3] Global Skills" -ForegroundColor Cyan
-foreach ($sk in @("ai-video-studio", "media-research", "ffmpeg-audio-cut", "motion-graphics-router")) {
+foreach ($sk in @("ai-video-studio", "hybrid-creator-capcut", "media-research", "ffmpeg-audio-cut", "motion-graphics-router")) {
     $p = Join-Path $SkillsDst "$sk\SKILL.md"
     if (Test-Path $p) { Report-Ok $sk $p } else { Report-Fail $sk "Missing (run .\install.ps1)" }
 }

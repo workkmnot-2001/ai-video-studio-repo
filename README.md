@@ -4,7 +4,7 @@
 
 **ชุดสกิลและเครื่องมือตัดต่อวิดีโอ AI แบบ 100% Local — ฟรีทั้งหมด ไม่ใช้ API Key ไม่ต้องล็อกอิน**
 
-[![Version](https://img.shields.io/badge/Version-v1.1.0-6366F1?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-v1.2.0-6366F1?style=for-the-badge)](CHANGELOG.md)
 [![100% Local](https://img.shields.io/badge/Mode-100%25%20Local-10B981?style=for-the-badge&logo=windows&logoColor=white)](#)
 [![Zero API Key](https://img.shields.io/badge/API%20Key-Zero%20Required-0EA5E9?style=for-the-badge&logo=letsencrypt&logoColor=white)](#)
 [![Anti-AI Slop](https://img.shields.io/badge/Craft-Design%20First%20%7C%20Anti--AI%20Slop-EC4899?style=for-the-badge)](#)
@@ -85,9 +85,10 @@ cd ai-video-studio-repo
 
 | ไอคอน | ชื่อสกิล / สคริปต์ | หน้าที่หลัก | ตำแหน่ง |
 | :---: | :--- | :--- | :--- |
-| 🎬 | **`/ai-video-studio`** | **สกิลแม่ตัวรวม** — คุมทั้ง pipeline (V1, V2 Revision, Anti-AI Slop, Camera Motion, Dual-Output, QC) | [`skills/ai-video-studio/SKILL.md`](skills/ai-video-studio/SKILL.md) |
+| 🎬 | **`/ai-video-studio`** | **สกิลแม่ตัวรวม** — คุมทั้ง pipeline (V1, V2 Revision, Anti-AI Slop, Anti-Static-Box QC Gate, Camera Motion, Dual-Output) | [`skills/ai-video-studio/SKILL.md`](skills/ai-video-studio/SKILL.md) |
+| 📱 | **`hybrid-creator-capcut`** *(ใหม่ใน v1.2)* | สูตรตัดคลิปแนวตั้ง `9:16` แบบ **CapCut-First** แยก Video Overlay โปร่งใส `.mov` (ProRes 4444, 60 fps), Zero Auto Keyframes, ซับไทย 1 บรรทัดล็อกตำแหน่ง | [`skills/hybrid-creator-capcut/SKILL.md`](skills/hybrid-creator-capcut/SKILL.md) |
 | 🔍 | **`media-research`** | ค้นหาสื่อสาธารณะ (Web/News/Image/Video), แคปข่าว JS, ตัด B-roll ปิดเสียง + `credits.json` & `media_plan.json` | [`skills/media-research/SKILL.md`](skills/media-research/SKILL.md) · [`scripts/media_research.py`](scripts/media_research.py) |
-| ✂️ | **`ffmpeg-audio-cut`** | ตัดช่วงเงียบ, ถอดซับ Whisper, จับจังหวะเพลง, ส่งออก MP4 / CapCut Draft / FCPXML-OTIO | [`skills/ffmpeg-audio-cut/SKILL.md`](skills/ffmpeg-audio-cut/SKILL.md) · [`scripts/`](scripts/) |
+| ✂️ | **`ffmpeg-audio-cut`** | ตัดช่วงเงียบ, ถอดซับ Whisper, จับจังหวะเพลง, กฎเทคนิค **CapCut 10.x**, ส่งออก MP4 / CapCut Draft / FCPXML-OTIO | [`skills/ffmpeg-audio-cut/SKILL.md`](skills/ffmpeg-audio-cut/SKILL.md) · [`scripts/`](scripts/) |
 | 🎨 | **`motion-graphics-router`** | เลือกและสั่งรันเอนจิน Motion Graphics (Remotion, HyperFrames, Motion Canvas, Revideo, Manim, FFmpeg) | [`skills/motion-graphics-router/SKILL.md`](skills/motion-graphics-router/SKILL.md) |
 | 🔊 | **`master-audio`** *(ใหม่ใน v1.1)* | มาสเตอร์เสียงพากย์ + BGM sidechain ducking + SFX จบที่ `-14.0 LUFS` / `-1.5 dBTP` | [`scripts/master_audio.py`](scripts/master_audio.py) |
 | 👀 | **`qc-frames`** *(ใหม่ใน v1.1)* | ดึง Contact Sheet 2 fps + เฟรมตามเวลา + ตรวจ `ffprobe` และ loudness สรุปเป็น JSON | [`scripts/qc_frames.py`](scripts/qc_frames.py) |

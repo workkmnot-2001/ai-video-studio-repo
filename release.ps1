@@ -24,7 +24,7 @@ $VenvPy = Join-Path $env:USERPROFILE ".gemini\antigravity\scratch\video-studio\.
 Write-Host "=== AI Video Studio Maintainer Release (v$NewVersion) ===" -ForegroundColor Cyan
 
 # 1. Sync Global Skills back into repo & sanitize local user profile path
-$managedSkills = @("ai-video-studio", "media-research", "ffmpeg-audio-cut", "motion-graphics-router")
+$managedSkills = @("ai-video-studio", "hybrid-creator-capcut", "media-research", "ffmpeg-audio-cut", "motion-graphics-router")
 foreach ($sn in $managedSkills) {
     $srcMd = Join-Path $SkillsSrc "$sn\SKILL.md"
     $dstDir = Join-Path $RepoRoot "skills\$sn"

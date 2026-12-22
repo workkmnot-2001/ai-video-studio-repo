@@ -68,6 +68,14 @@ Ask or match the user's request per video:
   - Non-destructive: every video segment references the original source file (`source_timerange`/`target_timerange`) so cuts can be dragged/adjusted inside CapCut.
   - Render transparent Motion Graphics overlays as `ProRes 4444 (.mov)` or `WebM VP9 alpha (.webm)` before adding via `--overlay`.
 
+### CapCut Desktop 10.x Technical Guardrails & Verified Gotchas
+- **Close-Before-Write**: Always confirm `CapCut.exe` is closed before creating, patching, or registering any draft (`CapCut` overwrites `draft_content.json` on exit).
+- **Safe Non-Destructive Patching**: Never overwrite pre-existing drafts. When patching a user-edited draft, back up `draft_content.json` first, detect tracks dynamically by material/asset path (never hardcoded track index), preserve all user tracks (`filter`, `adjust`, `effect`, `Compound clips`, custom keyframes), and **never place clips into an empty locked Main Track (`Track 0`, `attribute = 4`)**.
+- **Layer Visibility (`render_index`)**: Set `"render_index_track_mode_on": true` and assign ascending `render_index` bottom-to-top (`speaker = 1`, `chart = 2`, `broll = 3`, `backdrop = 4`, `overlays = 5+`, `filter/adjust = 10000+`, `text = 14000+`) so moved overlay tracks are never hidden behind the speaker track.
+- **Independent Thai Subtitles**: Set `"type": "text"`, `config.subtitle_sync = false`, and explicit Windows font metadata (`font_path`, `font_title`, `fonts[]`) so CapCut never links captions via "Apply to all main captions" or falls back to `System` font. Avoid missing glyphs (`→`, `⚠`) in `LINE Seed Sans TH App` (use SVG icons or `•` / `>`).
+- **Keyframe Gotcha (`pyCapCut`)**: `KeyframeProperty.uniform_scale` writes only `KFTypeScaleX`; whenever scale keyframes are intentionally requested, clone `KFTypeScaleX` → `KFTypeScaleY` with fresh UUIDs, set `uniform_scale: {"on": true, "value": 1.0}`, and inset `time_offset` ~120 ms from clip edges so diamonds (`◆`) stay visible.
+- **Smooth Scrubbing & Alpha Overlays**: Re-encode high-GOP source recordings with `-g 15 -bf 0 -tune fastdecode` (`_fastseek.mp4`) to eliminate CapCut scrub lag. Render Remotion transparent overlays with `--codec=prores --prores-profile=4444 --image-format=png --pixel-format=yuva444p10le`.
+
 - **Mode B2 — Premiere Pro / DaVinci Resolve (`FCPXML` / `OTIO` / `EDL` + `.srt`)**
   ```powershell
   & $py '%USERPROFILE%\.gemini\antigravity\scratch\video-studio\scripts\export_draft.py' `

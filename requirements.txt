@@ -1,0 +1,16 @@
+# Core local AI video editing & public media research dependencies (zero API keys)
+faster-whisper>=1.1.0,<2.0.0
+av<17
+soundfile>=0.12.1
+numpy>=1.26.0
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=5.0.0
+pillow>=10.0.0
+ddgs>=9.0.0
+playwright>=1.50.0
+# Optional GPU CUDA runtime on Windows (uncomment if using NVIDIA RTX GPU):
+# nvidia-cublas-cu12
+# nvidia-cudnn-cu12
+# Optional music beat analysis:
+# librosa

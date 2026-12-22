@@ -1,0 +1,26 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Node / Remotion / HyperFrames
+node_modules/
+.hyperframes/
+out/
+
+# Media, renders, and temporary work
+exports/
+work/
+tmp/
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.srt
+
+# Credentials & secrets (never commit)
+.env
+.env.*
+*.key
+*.pem

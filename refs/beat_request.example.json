@@ -1,0 +1,66 @@
+{
+  "fps": 60,
+  "time_unit": "seconds",
+  "beats": [
+    {
+      "scene_id": "scene_01",
+      "beat_id": "beat_1_hero_image",
+      "slug": "ai_data_center",
+      "timeline_start": 0.0,
+      "timeline_end": 2.5,
+      "media_type": "image",
+      "layer": "background_card",
+      "crop_mode": "cover",
+      "queries": [
+        "AI supercomputer data center server rack",
+        "modern GPU cluster server room"
+      ],
+      "placement_reason": "Visual context establishing AI infrastructure"
+    },
+    {
+      "scene_id": "scene_01",
+      "beat_id": "beat_2_news_evidence",
+      "slug": "thai_ai_news",
+      "timeline_start": 2.5,
+      "timeline_end": 5.5,
+      "media_type": "screenshot",
+      "layer": "editorial_card",
+      "crop_mode": "contain",
+      "region": "th-th",
+      "queries": [
+        "AI ปัญญาประดิษฐ์ เปลี่ยนโลก การทำงาน"
+      ],
+      "placement_reason": "Verifiable news headline screenshot supporting spoken claim"
+    },
+    {
+      "scene_id": "scene_02",
+      "beat_id": "beat_3_supplied_locked",
+      "slug": "talking_head_locked",
+      "timeline_start": 5.5,
+      "timeline_end": 8.5,
+      "media_type": "image",
+      "supplied_file": "local_footage/speaker_clip.mp4",
+      "layer": "main_video",
+      "crop_mode": "cover",
+      "locked": true,
+      "placement_reason": "User-supplied talking-head shot (zero external research calls)"
+    },
+    {
+      "scene_id": "scene_03",
+      "beat_id": "beat_4_public_broll",
+      "slug": "ai_chip_broll",
+      "timeline_start": 8.5,
+      "timeline_end": 12.0,
+      "media_type": "video",
+      "source_in": 15.0,
+      "source_out": 19.0,
+      "keep_audio": false,
+      "layer": "broll_viewport",
+      "crop_mode": "cover",
+      "queries": [
+        "NVIDIA AI supercomputer showcase"
+      ],
+      "placement_reason": "Muted public B-roll demonstrating speed and automation"
+    }
+  ]
+}

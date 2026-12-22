@@ -92,7 +92,12 @@ media-research plan-build --request beat_request.json --project-dir . --changed-
 
 ---
 
-## 🔄 5. วิธีอัปเดตสกิลเมื่อมีเวอร์ชันใหม่
+## 🔄 5. การรับอัปเดตสกิลเมื่อมีเวอร์ชันใหม่
+
+> [!IMPORTANT]
+> 🔒 **Owner Only:** การแก้ไขและปล่อยอัปเดตสกิลบน Repository นี้ **จำกัดสิทธิ์เฉพาะ [workkmnot-2001](https://github.com/workkmnot-2001) เพียงผู้เดียวเท่านั้น**
+
+ผู้ใช้งานสามารถดึงเวอร์ชันล่าสุดที่เจ้าของปล่อยออกมาแล้วไปอัปเดตบนเครื่องตัวเองได้ด้วยคำสั่ง:
 
 ```powershell
 cd ai-video-studio-repo

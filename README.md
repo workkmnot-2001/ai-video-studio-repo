@@ -126,12 +126,17 @@ media-research plan-build --request beat_request.json --project-dir .
 
 ---
 
-## 🔄 วิธีอัปเดตสกิลในอนาคต
+## 🔄 การรับอัปเดตสกิลในอนาคต
+
+> [!IMPORTANT]
+> 🔒 **สิทธิ์การแก้ไขและปล่อยอัปเดต (Owner Only):** มีเพียง **[workkmnot-2001](https://github.com/workkmnot-2001)** เท่านั้นที่มีสิทธิ์แก้ไข พัฒนา และ push อัปเดตสกิลขึ้น Repository นี้ (ผู้ใช้งานอื่นไม่สามารถแก้ไขหรือ push ทับได้)
+
+สำหรับผู้ใช้งานที่ต้องการ **ดึงเวอร์ชันล่าสุดที่เจ้าของปล่อยอัปเดตแล้ว** มาติดตั้งบนเครื่องตัวเอง:
 
 ```powershell
 cd ai-video-studio-repo
 git pull
-.\install.ps1 -SkipVenv -SkipPath   # อัปเดตสกิล & สคริปต์ทันที (~1 วินาที)
+.\install.ps1 -SkipVenv -SkipPath   # รับสกิล & สคริปต์เวอร์ชันล่าสุด (~1 วินาที)
 ```
 *(หากเวอร์ชันใหม่มีเพิ่ม Python package ใน `requirements.txt` ให้รัน `.\install.ps1` แทน)*
 

@@ -6,7 +6,7 @@ description: Guide for selecting and running the right local offline Motion Grap
 # Motion Graphics Router (`video-studio`)
 
 All engines live isolated in `%USERPROFILE%\.gemini\antigravity\scratch\video-studio\`.
-**PowerShell note**: Use `npm.cmd` and `npx.cmd` instead of `npm` / `npx` (`npm.ps1` is blocked by ExecutionPolicy).
+**PowerShell note**: Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once to use `npm` / `npx` directly, or fall back to `npm.cmd` / `npx.cmd`.
 
 ## Engine Selection Matrix
 
@@ -57,4 +57,4 @@ All engines live isolated in `%USERPROFILE%\.gemini\antigravity\scratch\video-st
 - Read `media_plan.json` (converting `timeline_start`/`timeline_end` once to composition `fps` via `start_frame`/`end_frame`) and stage approved `assets/scene_XX/*` files into the active scene builder (`public/assets/...` for Remotion/HyperFrames), preserving `credits.json` attribution (automatic on-screen credits OFF by default).
 
 ## Thai Font Safety
-Offline system fonts verified on this machine: `Tahoma`, `Leelawadee UI`, `Cordia New`. Always specify `fontFamily: 'Tahoma, "Leelawadee UI", sans-serif'` (or Manim `font="Tahoma"`) so Thai vowels and tone marks never render as missing-glyph boxes (`□□□`).
+Embed or specify verified Thai fonts (`LINE Seed Sans TH`, `IBM Plex Sans Thai`, `Prompt`, `Anuphan`, `Tahoma`, `Leelawadee UI`) with generous vertical padding (`paddingTop >= 20px`) inside masked containers so Thai vowels and stacked tone marks (`ั่`, `ี่`, `ึ`) never clip or render as missing-glyph boxes (`□□□`).

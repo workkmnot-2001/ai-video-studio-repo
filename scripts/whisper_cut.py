@@ -1,7 +1,8 @@
-"""Offline Thai/English speech transcription with word timestamps using faster-whisper (RTX 3050 Ti CUDA)."""
+"""Offline Thai/English speech transcription with word timestamps using faster-whisper (CUDA auto-detect + CPU fallback)."""
 from __future__ import annotations
 
 import argparse
+import ctypes
 import json
 import os
 import site
@@ -46,6 +47,24 @@ def register_nvidia_dll_dirs() -> None:
                 pass
 
 
+def cuda_runtime_available() -> bool:
+    """Return True only if a CUDA device exists and required cuBLAS/cuDNN DLLs load cleanly."""
+    import ctranslate2
+
+    try:
+        if ctranslate2.get_cuda_device_count() <= 0:
+            return False
+    except Exception:
+        return False
+    if os.name == "nt":
+        for dll in ("cublas64_12.dll", "cudnn_ops64_9.dll"):
+            try:
+                ctypes.WinDLL(dll)
+            except OSError:
+                return False
+    return True
+
+
 def fmt_srt_time(seconds: float) -> str:
     ms = max(0, int(round(seconds * 1000)))
     h, rem = divmod(ms, 3_600_000)
@@ -66,6 +85,11 @@ def write_srt(segments: list[dict], srt_path: Path) -> None:
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8")
+
     register_nvidia_dll_dirs()
     from faster_whisper import WhisperModel
 
@@ -73,8 +97,8 @@ def main() -> int:
     parser.add_argument("input", type=Path, help="Input media file")
     parser.add_argument("--model", default="large-v3-turbo", help="Whisper model (default: large-v3-turbo)")
     parser.add_argument("--language", default="th", help="Language code (e.g. th, en, or auto)")
-    parser.add_argument("--device", default="cuda", choices=["cuda", "cpu", "auto"])
-    parser.add_argument("--compute-type", default="int8_float16", help="Default: int8_float16 (best for RTX 3050 Ti 4GB)")
+    parser.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"], help="Compute device (default: auto)")
+    parser.add_argument("--compute-type", default=None, help="Compute type (default: int8_float16 on CUDA, int8 on CPU)")
     parser.add_argument("--out-dir", type=Path, default=None, help="Output directory (defaults to input parent)")
     parser.add_argument("--no-vad", action="store_true", help="Disable Silero VAD filter")
     args = parser.parse_args()
@@ -88,12 +112,15 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     device = args.device
-    compute_type = args.compute_type
+    if device == "auto":
+        device = "cuda" if cuda_runtime_available() else "cpu"
+
+    compute_type = args.compute_type or ("int8_float16" if device == "cuda" else "int8")
     try:
         model = WhisperModel(args.model, device=device, compute_type=compute_type)
     except Exception as exc:
-        if device == "cuda":
-            print(f"WARN: CUDA load failed ({exc}); falling back to CPU int8.", file=sys.stderr)
+        if device == "cuda" and args.device == "auto":
+            print(f"INFO: CUDA init unavailable ({exc}); using CPU int8.", file=sys.stderr)
             device = "cpu"
             compute_type = "int8"
             model = WhisperModel(args.model, device=device, compute_type=compute_type)
@@ -145,7 +172,7 @@ def main() -> int:
     }
     json_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     write_srt(segments, srt_path)
-    print(f"Saved transcript: {json_path}")
+    print(f"Saved transcript: {json_path} ({device}/{compute_type}, lang={info.language})")
     print(f"Saved SRT:        {srt_path} ({len(segments)} segments, {len(words_flat)} words)")
     return 0
 

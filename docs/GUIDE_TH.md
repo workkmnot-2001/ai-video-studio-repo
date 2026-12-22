@@ -1,6 +1,6 @@
-# 📖 คู่มือใช้งาน AI Video Studio (`/ai-video-studio`)
+# 📖 คู่มือใช้งาน AI Video Studio (`/ai-video-studio` · `v1.1.0`)
 
-> **จัดทำโดย:** [workkmnot-2001](https://github.com/workkmnot-2001) · **ลิขสิทธิ์:** MIT License © 2026 **workkmnot-2001**
+> **จัดทำโดย:** [workkmnot-2001](https://github.com/workkmnot-2001) · **ลิขสิทธิ์:** All Rights Reserved © 2026 **workkmnot-2001** (เฉพาะส่วนตัวและผู้ได้รับอนุญาต — ห้ามแจกจ่ายต่อ)
 
 คู่มือนี้สรุปวิธีติดตั้ง โครงสร้างการทำงาน คำสั่ง CLI วิธีอัปเดต และเทคนิคใช้งานชุดสกิลตัดต่อวิดีโอ AI แบบ **100% Local (ฟรีทั้งหมด ไม่ใช้ API Key ไม่ล็อกอิน)** ข้ามทุกโปรเจกต์
 
@@ -28,12 +28,18 @@ cd ai-video-studio-repo
 # 💻 เครื่องทั่วไป (CPU):
 .\install.ps1
 
-# ⚡ เครื่องที่มีการ์ดจอ NVIDIA RTX (แนะนำ — ถอดเสียง Whisper เร็วกว่ามาก):
+# 🚀 เครื่องที่มีการ์ดจอ NVIDIA RTX (แนะนำ — ถอดเสียง Whisper เร็วกว่ามาก):
 .\install.ps1 -WithCuda
+
+# 🧩 ตัวเลือกเสริม: ลงสกิล watch แกะคลิป + librosa เพิ่มในครั้งเดียว
+.\install.ps1 -WithCuda -WithWatch -WithCapCut
+
+# 🩺 ตรวจสุขภาพระบบหลังติดตั้ง:
+.\doctor.ps1
 ```
 
 > [!IMPORTANT]
-> สคริปต์ `install.ps1` จะคัดลอก Global Skills ไปที่ `%USERPROFILE%\.gemini\config\skills\`, คัดลอกสคริปต์ Python, สร้าง `.venv` และเพิ่มคำสั่ง `whisper-local`, `media-research`, `watch-video` เข้า User `PATH` ให้อัตโนมัติ หลังติดตั้งเสร็จให้ **เปิด Terminal หรือแชตใหม่** 1 ครั้ง
+> สคริปต์ `install.ps1` จะคัดลอก Global Skills ไปที่ `%USERPROFILE%\.gemini\config\skills\`, คัดลอกสคริปต์ Python, สร้าง `.venv` และเพิ่มคำสั่ง `whisper-local`, `media-research`, `master-audio`, `qc-frames`, `watch-video` เข้า User `PATH` ให้อัตโนมัติ หลังติดตั้งเสร็จให้ **เปิด Terminal หรือแชตใหม่** 1 ครั้ง
 
 ---
 
@@ -81,6 +87,15 @@ media-research plan-build --request beat_request.json --project-dir .
 media-research plan-build --request beat_request.json --project-dir . --changed-beats beat_3
 ```
 
+### 🔊 มาสเตอร์เสียง `-14.0 LUFS` และตรวจเฟรมจริง QC *(ใหม่ใน v1.1.0)*
+```powershell
+# มาสเตอร์เสียงพากย์ + BGM sidechain ducking + SFX จบที่ -14.0 LUFS
+master-audio --vo "voiceover.mp3" --bgm "bgm.wav" --sfx "whoosh.wav@3.05:-14" --out "master_mix.wav"
+
+# ดึง Contact Sheet 2 fps + เฟรมจุดสำคัญ + ตรวจ ffprobe/ความดัง -> qc_report.json
+qc-frames "exports\final.mp4" --timestamps "0.5,3.18,6.10" --out-dir "qc_out"
+```
+
 ---
 
 ## 🛡️ 4. กฎความปลอดภัยและคุณภาพงาน (Built-in)
@@ -97,15 +112,15 @@ media-research plan-build --request beat_request.json --project-dir . --changed-
 > [!IMPORTANT]
 > 🔒 **Owner Only:** การแก้ไขและปล่อยอัปเดตสกิลบน Repository นี้ **จำกัดสิทธิ์เฉพาะ [workkmnot-2001](https://github.com/workkmnot-2001) เพียงผู้เดียวเท่านั้น**
 
-ผู้ใช้งานสามารถดึงเวอร์ชันล่าสุดที่เจ้าของปล่อยออกมาแล้วไปอัปเดตบนเครื่องตัวเองได้ด้วยคำสั่ง:
+ผู้ใช้งานที่ได้รับอนุญาตสามารถดึงเวอร์ชันล่าสุดที่เจ้าของปล่อยออกมาแล้วไปอัปเดตบนเครื่องตัวเองได้ใน 1 คำสั่ง:
 
 ```powershell
 cd ai-video-studio-repo
-git pull
-.\install.ps1 -SkipVenv -SkipPath
+.\update.ps1
+.\doctor.ps1
 ```
 > [!TIP]
-> ถ้ามีการเพิ่ม Python package ใหม่ใน `requirements.txt` ให้รัน `.\install.ps1` (ไม่ต้องใส่ `-SkipVenv`) เพื่อติดตั้งเฉพาะแพ็กเกจที่เพิ่มเข้ามา
+> สคริปต์ `update.ps1` จะเช็กให้อัตโนมัติว่า `requirements.txt` เปลี่ยนหรือไม่ (ถ้าไม่เปลี่ยนจะอัปเดตเฉพาะสกิล/สคริปต์ใน ~1 วิ)
 
 ---
 
@@ -138,5 +153,5 @@ git pull
 ---
 
 <div align="center">
-<sub>© 2026 <b>workkmnot-2001</b> · AI Video Studio · Released under the MIT License</sub>
+<sub>© 2026 <b>workkmnot-2001</b> · AI Video Studio · All Rights Reserved (Personal & Authorized Use Only — ห้ามแจกจ่ายต่อ)</sub>
 </div>

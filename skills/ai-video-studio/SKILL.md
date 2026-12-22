@@ -13,9 +13,9 @@ Single entry-point Global Skill for creating, assembling, and upgrading videos (
 - **Public Media Research**: `media-research` (`%USERPROFILE%\.gemini\config\skills\media-research\SKILL.md`)
 - **Motion Graphics Engines**: `motion-graphics-router` (`remotion-best-practices`, `hyperframes`, `Manim`, `FFmpeg`)
 - **Local Sound Design**: `earshot` MCP / CLI + `FFmpeg` two-pass `loudnorm`
-- **Shared Python Venv (RTX 3050 Ti CUDA)**: `%USERPROFILE%\.gemini\antigravity\scratch\video-studio\.venv\Scripts\python.exe`
-- **Shared Scripts**: `%USERPROFILE%\.gemini\antigravity\scratch\video-studio\scripts\` (`whisper_cut.py`, `silence_cut.py`, `beat_sync.py`, `export_draft.py`, `media_research.py`)
-- **CLI Shims on User PATH**: `whisper-local`, `media-research`, `watch-video`, `hyperframes`, `ffmpeg`, `ffprobe`, `yt-dlp`, `npm`, `npx`
+- **Shared Python Venv (CUDA auto-detect + CPU fallback)**: `%USERPROFILE%\.gemini\antigravity\scratch\video-studio\.venv\Scripts\python.exe`
+- **Shared Scripts**: `%USERPROFILE%\.gemini\antigravity\scratch\video-studio\scripts\` (`whisper_cut.py`, `silence_cut.py`, `beat_sync.py`, `export_draft.py`, `media_research.py`, `master_audio.py`, `qc_frames.py`)
+- **CLI Shims on User PATH**: `whisper-local`, `media-research`, `master-audio`, `qc-frames`, `watch-video`, `hyperframes`, `ffmpeg`, `ffprobe`, `yt-dlp`, `npm`, `npx`
 
 ---
 
@@ -73,12 +73,18 @@ Execute stages in order without asking for routine confirmations; stop and ask o
 - Keep original voiceover crystal clear and 0 ms in sync (gentle highpass `80 Hz`, light presence EQ, gentle compression).
 - Layer mood-matched local BGM (`earshot` and/or local synthesis) with **sidechain ducking** (`sidechaincompress`) under voiceover so music lifts subtly in pauses.
 - Place subtle `earshot` SFX only on key moments (opening hit, transitions, UI clicks, completion chime, toggle snap) — never stack effects.
-- Master with two-pass FFmpeg `loudnorm` to **`-14.0 LUFS`**, True Peak **`-1.5 dBTP`** (zero clipping).
+- Master with two-pass FFmpeg `loudnorm` to **`-14.0 LUFS`**, True Peak **`-1.5 dBTP`** (zero clipping) using the reusable CLI:
+  ```powershell
+  master-audio --vo "<voiceover>" --bgm "<bgm>" --sfx "<hit.wav@0.0:-14>" --out "master_mix.wav"
+  ```
 
 ### 6. Render & Real-Frame Quality Control (Mandatory)
 1. Typecheck (`npx tsc --noEmit`) and render final MP4 (`1080×1920` or `1920×1080`, `60 fps`, `H.264 CRF 18`, `AAC 48 kHz 192k`).
-2. Verify streams and duration with `ffprobe`.
-3. Extract 2 fps contact sheets + key beat/transition PNG frames and **visually inspect real rendered frames and playback at phone size with sound** for:
+2. Verify streams, loudness, and extract 2 fps contact sheets + key beat/transition PNGs in one command:
+   ```powershell
+   qc-frames "<rendered.mp4>" --timestamps "0.5,3.18,6.10" --out-dir "<qc_dir>"
+   ```
+3. **Visually inspect real rendered frames and playback at phone size with sound** for:
    - Focal hierarchy, pacing, repeated layouts, and motion continuity
    - Blank or abrupt transition frames
    - Overlapping or clipped text / Thai tone marks / platform safe zones

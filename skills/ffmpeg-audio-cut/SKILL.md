@@ -11,7 +11,7 @@ description: Offline video/audio cutting, silence detection, Thai/English word-l
 - **Scripts**: `%USERPROFILE%\.gemini\antigravity\scratch\video-studio\scripts\`
 - **Exports**: `%USERPROFILE%\.gemini\antigravity\scratch\video-studio\exports\`
 - **CapCut Drafts**: `%LOCALAPPDATA%\CapCut\User Data\Projects\com.lveditor.draft`
-- **Hardware**: NVIDIA RTX 3050 Ti (`h264_nvenc`, `hevc_nvenc`, `av1_nvenc` via FFmpeg 9.1; CUDA `int8_float16` via `faster-whisper`).
+- **Hardware**: Auto-detects NVIDIA CUDA GPU (`h264_nvenc` via FFmpeg; `faster-whisper` CUDA `int8_float16`) and falls back cleanly to CPU (`libx264` / `int8`) when CUDA is absent.
 - **Policy**: 100% offline by default (do NOT require `GEMINI_API_KEY`).
 
 ## Step 1: Listen & Analyze Audio (Pick What You Need)
@@ -23,18 +23,23 @@ description: Offline video/audio cutting, silence detection, Thai/English word-l
    ```
    Add `--render-mp4 exports\out.mp4` for instant Auto-Cut using `h264_nvenc`.
 
-2. **Thai/English speech + word timestamps (`faster-whisper large-v3-turbo` on RTX 3050 Ti)**
+2. **Thai/English speech + word timestamps (`faster-whisper large-v3-turbo`, CUDA auto-detect + CPU fallback)**
    ```powershell
    & $py '%USERPROFILE%\.gemini\antigravity\scratch\video-studio\scripts\whisper_cut.py' input.mp4 --language th --out-dir exports
    ```
    Outputs `<name>.srt` and `<name>.transcript.json` (word-level timestamps for pruning filler words, retakes, or driving karaoke highlights in Remotion/HyperFrames).
 
-3. **Music beat/onset detection (`librosa`)**
+3. **Audio mastering to `-14.0 LUFS` (`master_audio.py`)**
+   ```powershell
+   & $py '%USERPROFILE%\.gemini\antigravity\scratch\video-studio\scripts\master_audio.py' --vo voice.mp3 --bgm bgm.wav --sfx whoosh.wav@3.0:-14 --out exports\master.wav
+   ```
+
+4. **Music beat/onset detection (`librosa`)**
    ```powershell
    & $py '%USERPROFILE%\.gemini\antigravity\scratch\video-studio\scripts\beat_sync.py' music.mp3 --out exports\beats.json
    ```
 
-4. **Sound effects & audio critique (`earshot` CLI / MCP)**
+5. **Sound effects & audio critique (`earshot` CLI / MCP)**
    - Generate SFX locally: `& $py -m earshot make "a soft whoosh transition" -o exports\sfx_whoosh.wav`
    - Listen/describe/sync/critique audio via `earshot` MCP tools or `earshot` skill.
 
@@ -73,9 +78,9 @@ Ask or match the user's request per video:
   Use as universal standards-based handoff (and fallback if a newer CapCut version changes draft schema).
 
 ## Notes on Windows Shell
-- PowerShell blocks `npm.ps1` / `npx.ps1` on this machine — always invoke `npm.cmd` and `npx.cmd`.
-- Thai system fonts available offline: `Tahoma`, `Leelawadee UI`, `Cordia New`.
+- Unlock PowerShell scripts once (`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`), or use `.cmd` wrappers (`npm.cmd`, `npx.cmd`, `whisper-local`, `master-audio`).
+- Recommended Thai fonts: `LINE Seed Sans TH`, `IBM Plex Sans Thai`, `Prompt`, `Anuphan`, `Tahoma`, `Leelawadee UI`.
 
 ## Pairing with `watch` (`bradautomates/claude-video`)
 - Use `watch` (`~/.gemini/config/skills/watch`) to inspect reference URLs (YouTube/TikTok/IG/Loom via `yt-dlp`) or QA rendered outputs by extracting scene-aware keyframes and native free captions (`WATCH_ENGINE=local`, `WATCH_WHISPER_BACKEND=none`).
-- If a video has no native captions in `watch`, do **not** install WhisperX — transcribe it locally with `whisper_cut.py` (`large-v3-turbo` CUDA RTX 3050 Ti) instead.
+- If a video has no native captions in `watch`, do **not** install WhisperX — transcribe it locally with `whisper_cut.py` (`large-v3-turbo`, CUDA auto-detect + CPU fallback) instead.

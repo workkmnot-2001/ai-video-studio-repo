@@ -43,6 +43,24 @@ BANNED_SLOP_MARKERS = (
     "meaningless_hud",
 )
 
+# Anti-AI-Slop V3.1 Visual Compositing & Typography Rejection Markers
+# Photorealistic checks apply strictly when compositing_mode == "photorealistic"
+# (graphic_collage and intentional_surreal modes are explicitly exempt from ground-plane rules).
+COMPOSITING_VALIDATION_CHECKS = (
+    "floating_vehicle",
+    "floating_product",
+    "incorrect_scale",
+    "incompatible_perspective",
+    "missing_contact_shadow",
+    "inconsistent_lighting",
+    "visible_cutout_edge",
+    "incorrect_depth_ordering",
+    "unmotivated_object_placement",
+    "unnatural_compositing",
+    "broken_thai_typography_fragments",
+    "visible_transition_seam",
+)
+
 
 def now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

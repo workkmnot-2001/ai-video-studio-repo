@@ -20,13 +20,15 @@ All engines live isolated in `%USERPROFILE%\.gemini\antigravity\scratch\video-st
 | Math, physics, formulas, animated vector plots (Python) | **Manim** | `manim-projects/` |
 | Editable vertical talking-head + modular `.mov` overlay tracks | **CapCut Desktop** (`hybrid-creator-capcut`) | `export_draft.py` |
 
-## Reusable Motion Primitives (`templates/motion/motionPrimitives.ts`)
-Reuse shared motion primitives rather than rebuilding animations from scratch per project:
+## Reusable Motion Primitives & Visual Compositing Rigs (V3.1)
+Reuse shared motion & compositing primitives rather than rebuilding animations from scratch per project:
 - **Curated Easing (`EASINGS`)**: `editorialOut`, `cinematicInOut`, `confidentSnap`, `gentleOvershoot` — never use default linear curves across all elements.
-- **Camera Rig (`computeCameraTransform`)**: `hold`, `slow_push_in`, `punch_in`, `controlled_zoom_out`, `pan_left`, `pan_right`, `dolly_25d` — deterministic, eased, zero shaky jitter.
-- **Thai-Safe Kinetic Mask Reveal (`computeMaskReveal`)**: Enforces `paddingTop >= 24px` inside overflow masks so Thai tone marks (`ั่`, `ี่`, `ึ`) never clip.
-- **Staggered Reveals (`staggeredProgress`)**: Offsets sibling elements cleanly so objects never pop simultaneously on frame 0.
-- **Zero-Dead-Air Wipes (`computeWipeClipPath`)**: Overlapping clip-path wipes so no black transition frame ever appears.
+- **Cinematic 3D Camera (`Camera3D_V3.tsx`)**: Exact pinhole perspective, focal length control (`focalLengthMm`), automatic `lookAt` subject tracking, and shared optical Depth-of-Field (`focusZ`, `dofStrength`).
+- **Grounded Visual Compositing (`GroundedSurfaceRig.tsx` + `visual_compositor.py`)**: Enforces ground-plane contact, dual-layer tire/base AO shadows, Fresnel surface reflections, horizon/perspective matching, and color-temperature integration in `photorealistic` mode (explicitly separate from `graphic_collage` / `intentional_surreal`). Never composite floating vehicles or products.
+- **Grapheme-Aware Thai Reveal (`GraphemeAwareThai.tsx`)**: Uses `Intl.Segmenter("th", { granularity: "word" })` to animate intact Thai words without baseline `overflow: hidden` slicing or mid-character `clipPath` so isolated Thai vowels/tone marks (`่ ้ ๊ ๋ ิ ี ึ ื ุ ู`) NEVER detach during motion.
+- **Hardware 3D PBR Product Engine (`moderngl`)**: For physical 3D product inertia (`M23`), prefer real 3D geometry & OpenGL PBR shading (`render_m23_3d_camera.py`) over faking impossible rotation on flat 2D images.
+- **Approved Motion Behaviors (`style_memory.json` — Collection 1 Complete: 8/8)**: `M01` (Push-In), `M03` (Parallax behavior ONLY — photorealistic vehicle compositing requires `visual_compositor.py` PASS), `M05` (Zero-Seam Mask Reveal v3.1), `M09` (Grapheme-Aware Kinetic Typography v3.1), `M11` (Typography Occlusion), `M13` (Media Wall Expansion), `M16` (Massive Scale Reveal), `M23` (True 3D PBR Physical Inertia v3.1).
+- **Zero-Seam Physical Mask Transitions**: When concealing a scene cut behind a passing foreground object (`M05`), verify mathematically & frame-by-frame that the passing object covers 100% of frame height (`y = 0..1920`) across the entire mask reveal window with zero seam beneath or above.
 
 ## Professional Motion Design Principles
 - **Purposeful Movement Only**: Choose motion from narrative intent, speech emphasis, subject importance, and continuity with the previous/following shot.

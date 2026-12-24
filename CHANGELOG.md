@@ -2,6 +2,30 @@
 
 All notable changes to **AI Video Studio** (by `workkmnot-2001`) are documented in this file.
 
+## [2.1.0] - 2026-12-24
+
+### Added — Context & Token Efficiency Architecture + Visual Compositing V3.1
+- **Progressive Disclosure Skill Architecture (`skills/ai-video-studio/`):**
+  - Refactored `SKILL.md` into a lean (~5.5 KB vs 15.7 KB, ~65% smaller initial load) orchestrator & route table while preserving **100% of craft, technical, and QC details** in 3 on-demand modules:
+    - `skills/ai-video-studio/references/craft_and_compositing.md` (Anti-AI Slop 2.0, Visual Compositing V3.1 7-question checklist, Grapheme-Aware Thai rules, Collection 1 8/8 Approved Motion Behaviors `M01`–`M23`).
+    - `skills/ai-video-studio/references/style_memory_and_archetypes.md` (strict 6-level Style Memory priority + 4 Saved Personal Reference Archetypes).
+    - `skills/ai-video-studio/references/production_pipeline.md` (Project Folder-First layout with `work\logs\`, Storage Hygiene & Anti-Bloat rules, 8-step CLI pipeline, V2 Targeted Repair).
+- **Context & Token Efficiency Protocol (Zero Detail Loss):**
+  - On-demand reference & child-skill routing per detected intent (`subtitle_only`, `audio_mastering`, `targeted_repair`, etc.).
+  - Tiered QC image inspection (`MediaResolution: "low"/"medium"` for 2 fps contact sheet overview → `"high"` only on flagged/boundary frames).
+  - Disk-to-disk JSON handoff & `work\logs\*.log` stdout redirection to keep raw JSON/FFmpeg/Whisper/Remotion logs out of chat context.
+  - Subagent context isolation guidance for heavy exploratory/iterative phases (`media_research`, `reference_analysis`, 3-cycle `self-review`) + command batching & `/compact` phase checkpoints.
+- **Visual Compositing Intelligence V3.1 & Grapheme-Aware Thai (`scripts/visual_compositor.py`, CLI: `visual-compositor`):**
+  - Added `visual_compositor.py` (horizon/ground-plane/lighting/color-temp analysis, cutout halo/elevation audit, `photorealistic` vs `graphic_collage` / `intentional_surreal` compatibility validation, rendered seam & floating-object checks).
+  - Extended `scripts/self_review.py` with `COMPOSITING_VALIDATION_CHECKS` (V3.1 Anti-AI Slop visual compositing & Thai grapheme rejection markers).
+  - Synced `skills/motion-graphics-router/SKILL.md` with V3.1 rigs (`Camera3D_V3.tsx`, `GroundedSurfaceRig.tsx`, `GraphemeAwareThai.tsx`, `moderngl` PBR `M23`, Collection 1 8/8 Approved Motion Behaviors, Zero-Seam Physical Mask Transitions).
+
+### Changed
+- **Lifecycle Scripts (`install.ps1`, `release.ps1`, `doctor.ps1`):**
+  - Upgraded `install.ps1` & `release.ps1` to recursively install, sync, expand, and sanitize `%USERPROFILE%` across both `SKILL.md` and `references/*.md` skill modules.
+  - Added `visual-compositor.cmd` CLI shim in `install.ps1` and progressive reference + `visual_compositor.py` checks in `doctor.ps1`.
+- Updated `README.md`, `docs/GUIDE_TH.md`, and `docs/WORKFLOW_ARCHITECTURE.md` to `v2.1.0`.
+
 ## [2.0.0] - 2026-12-22
 
 ### Added — Professional Creative Intelligence (All 8 Upgrade Areas)

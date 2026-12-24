@@ -4,7 +4,7 @@
 
 **ชุดสกิลและเครื่องมือตัดต่อวิดีโอ AI แบบ 100% Local — ฟรีทั้งหมด ไม่ใช้ API Key ไม่ต้องล็อกอิน**
 
-[![Version](https://img.shields.io/badge/Version-v2.0.0-6366F1?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-v2.1.0-6366F1?style=for-the-badge)](CHANGELOG.md)
 [![100% Local](https://img.shields.io/badge/Mode-100%25%20Local-10B981?style=for-the-badge&logo=windows&logoColor=white)](#)
 [![Zero API Key](https://img.shields.io/badge/API%20Key-Zero%20Required-0EA5E9?style=for-the-badge&logo=letsencrypt&logoColor=white)](#)
 [![Anti-AI Slop](https://img.shields.io/badge/Craft-Design%20First%20%7C%20Anti--AI%20Slop-EC4899?style=for-the-badge)](#)
@@ -27,13 +27,14 @@
 > [!NOTE]
 > 🎨 **Design First & Anti-AI Slop (มาตรฐานงานภาพในตัว):** ยึดหลักฟังเสียงพากย์และออกแบบจุดโฟกัส 1 อย่างต่อ beat ก่อนเขียนโค้ด — **ห้ามใส่แดชบอร์ดปลอม, การ์ดว่าง, fake command, decorative clicks, stock ไม่เกี่ยวข้อง หรือ glow ราคาถูก** และบังคับตรวจเฟรมจริงทุกครั้งก่อนส่งงาน
 
+- ⚡ **Context & Token Efficiency Architecture (v2.1)** — แยก `SKILL.md` เป็น Router แบบกระชับ (~5.5 KB จาก 15.7 KB) + โมดูล `references/` โหลดเฉพาะงานที่ใช้ (ลดโทเคนเริ่มต้น ~65% โดยรายละเอียดครบ 100%) พร้อมกฎตรวจเฟรมแบบ Tiered (`low/medium`→`high`), ส่งไฟล์ Disk-to-Disk, เก็บ Log ลง `work\logs\` และแยกงานหนักลง Subagent
 - 🎯 **Creative Director & Semantic Beat Planning (v2.0)** — วิเคราะห์จุดประสงค์ ผู้ชม แพลตฟอร์ม 18+ แนวคอนเทนต์ แบ่ง beat ตามความหมายจริง (`creative-director`) พร้อมระบบจำสไตล์ส่วนตัวแยกตามแบรนด์ (`style-memory`)
 - 🔬 **Deep Reference Analyzer (v2.0)** — แกะโทนสี คอนทราสต์ จังหวะตัด พลังการเคลื่อนไหว และ BPM จากเฟรม/เสียงจริง (`reference-analyze`) รองรับหลาย Reference แยกบทบาท
 - 🎙️ **ถอดเสียงไทย/อังกฤษระดับคำ** — แม่นระดับมิลลิวินาทีด้วย `faster-whisper (large-v3-turbo)` เลือก GPU CUDA หรือ CPU `int8` อัตโนมัติ
 - 🔍 **Smart Media Research & Local Library (v2.0)** — ค้นหาสื่อสาธารณะ 0 API Key, ประเมินความคมชัด/ความเกี่ยวข้อง/ลายน้ำ/evidence-type (`media-library`) และเก็บคลังสื่อโลคัลกันโหลดซ้ำ + `credits.json` & `media_plan.json`
 - 🎨 **Professional Motion Graphics + Reusable Primitives (v2.0)** — Remotion (`templates/motion/motionPrimitives.ts`), HyperFrames, FFmpeg, Manim, CapCut Dual-Output และ **Hybrid Creator CapCut-First** แยก `.mov` ProRes 4444
 - 🔊 **Intelligent Sound Design `-14 LUFS` (v2.0)** — `sound-director` วิเคราะห์จังหวะพูด/ป้องกันเพลงกลบเสียง/กัน whoosh สแปม + `master-audio` รองรับ `--denoise` และ `--stems-dir`
-- 👀 **Self-Review, Anti-AI Slop 2.0 & Auto-Repair (v2.0)** — `self-review` ตรวจเฟรมจริง (ดำ/ค้าง/กระพริบ/กรอบนิ่ง/สระไทย/ตัวเลข/ซ้ำซาก) คะแนน 100 แต้มแยกผลจริง-รอรีวิว + ซ่อมอัตโนมัติสูงสุด 3 รอบ (`qc_report.json`, `quality_score.json`, `repair_log.json`, `review_summary.md`)
+- 👀 **Self-Review, Anti-AI Slop 2.0, Visual Compositing V3.1 & Auto-Repair (v2.1)** — `self-review` + `visual-compositor` ตรวจเฟรมจริง (ดำ/ค้าง/กระพริบ/กรอบนิ่ง/วัตถุลอย/มุมกล้อง/แสงเงา/สระไทย Grapheme-Aware/ตัวเลข/ซ้ำซาก) คะแนน 100 แต้มแยกผลจริง-รอรีวิว + ซ่อมอัตโนมัติสูงสุด 3 รอบ (`qc_report.json`, `quality_score.json`, `repair_log.json`, `review_summary.md`)
 
 ---
 
@@ -85,7 +86,7 @@ cd ai-video-studio-repo
 
 | ไอคอน | ชื่อสกิล / สคริปต์ | หน้าที่หลัก | ตำแหน่ง |
 | :---: | :--- | :--- | :--- |
-| 🎬 | **`/ai-video-studio`** | **สกิลแม่ตัวรวม** — คุมทั้ง pipeline (V1, V2 Revision, Anti-AI Slop, Anti-Static-Box QC Gate, Camera Motion, Dual-Output) | [`skills/ai-video-studio/SKILL.md`](skills/ai-video-studio/SKILL.md) |
+| 🎬 | **`/ai-video-studio`** *(v2.1)* | **สกิลแม่ตัวรวม (Progressive Disclosure)** — Router กระชับ + โมดูล `references/` โหลดเฉพาะงาน ลดโทเคน/Context โดยเก็บกฎครบ 100% | [`skills/ai-video-studio/SKILL.md`](skills/ai-video-studio/SKILL.md) |
 | 📱 | **`hybrid-creator-capcut`** *(ใหม่ใน v1.2)* | สูตรตัดคลิปแนวตั้ง `9:16` แบบ **CapCut-First** แยก Video Overlay โปร่งใส `.mov` (ProRes 4444, 60 fps), Zero Auto Keyframes, ซับไทย 1 บรรทัดล็อกตำแหน่ง | [`skills/hybrid-creator-capcut/SKILL.md`](skills/hybrid-creator-capcut/SKILL.md) |
 | 🔍 | **`media-research`** | ค้นหาสื่อสาธารณะ (Web/News/Image/Video), แคปข่าว JS, ตัด B-roll ปิดเสียง + `credits.json` & `media_plan.json` | [`skills/media-research/SKILL.md`](skills/media-research/SKILL.md) · [`scripts/media_research.py`](scripts/media_research.py) |
 | ✂️ | **`ffmpeg-audio-cut`** | ตัดช่วงเงียบ, ถอดซับ Whisper, จับจังหวะเพลง, กฎเทคนิค **CapCut 10.x**, ส่งออก MP4 / CapCut Draft / FCPXML-OTIO | [`skills/ffmpeg-audio-cut/SKILL.md`](skills/ffmpeg-audio-cut/SKILL.md) · [`scripts/`](scripts/) |
@@ -93,7 +94,7 @@ cd ai-video-studio-repo
 | 🔊 | **`sound-director` / `master-audio`** *(v2.0)* | วิเคราะห์เสียงพูด/กัน whoosh สแปม + มาสเตอร์ `-14.0 LUFS` / `-1.5 dBTP` พร้อม `--denoise` และ `--stems-dir` | [`scripts/sound_director.py`](scripts/sound_director.py) · [`scripts/master_audio.py`](scripts/master_audio.py) |
 | 🧠 | **`creative-director` / `style-memory`** *(v2.0)* | วางแผน Creative Brief, Semantic Beats, Storyboard, Manifest + ความจำสไตล์แยกแบรนด์ 6 ระดับ | [`scripts/creative_director.py`](scripts/creative_director.py) · [`scripts/style_memory.py`](scripts/style_memory.py) |
 | 🔬 | **`reference-analyze` / `media-library`** *(v2.0)* | แกะสไตล์คลิปอ้างอิงจากเฟรม/เสียงจริง + คัดเกรดและจัดดัชนีสื่อโลคัลกันโหลดซ้ำ | [`scripts/reference_analyzer.py`](scripts/reference_analyzer.py) · [`scripts/media_library.py`](scripts/media_library.py) |
-| 👀 | **`self-review` / `qc-frames`** *(v2.0)* | ตรวจเฟรมจริง + Anti-AI Slop 2.0 + คะแนน 100 แต้ม + ลูปซ่อมอัตโนมัติสูงสุด 3 รอบ | [`scripts/self_review.py`](scripts/self_review.py) · [`scripts/qc_frames.py`](scripts/qc_frames.py) |
+| 👀 | **`self-review` / `qc-frames` / `visual-compositor`** *(v2.1)* | ตรวจเฟรมจริง + Anti-AI Slop 2.0 + Visual Compositing V3.1 + คะแนน 100 แต้ม + ลูปซ่อมอัตโนมัติสูงสุด 3 รอบ | [`scripts/self_review.py`](scripts/self_review.py) · [`scripts/visual_compositor.py`](scripts/visual_compositor.py) · [`scripts/qc_frames.py`](scripts/qc_frames.py) |
 | 🧩 | **`motionPrimitives.ts` / `v2_schemas.json`** *(v2.0)* | ชุดโมชันสำเร็จรูปสำหรับ Remotion (Thai-safe mask, 2.5D camera, easing) + JSON Schemas | [`templates/motion/motionPrimitives.ts`](templates/motion/motionPrimitives.ts) · [`schemas/v2_schemas.json`](schemas/v2_schemas.json) |
 | 🩺 | **`doctor.ps1` / `update.ps1`** | ตรวจสุขภาพระบบ v2.0 ครบทุกเอนจิน/fallback และอัปเดตเวอร์ชันโดยรักษาความจำส่วนตัว | [`doctor.ps1`](doctor.ps1) · [`update.ps1`](update.ps1) |
 
@@ -163,7 +164,7 @@ self-review "exports\final.mp4" --out-dir "qc_out" --srt "work\sub.srt" --beat-p
 - 🛡️ **[คู่มือ QC, Self-Review, Style Memory & Rollback (ภาษาไทย)](docs/QUALITY_CONTROL_TH.md)** — คะแนนคุณภาพ 100 แต้ม, Anti-AI Slop 2.0, แก้ปัญหา และวิธีย้อนกลับ `v1.2.0`
 - 🏗️ **[Workflow Architecture & JSON Contracts](docs/WORKFLOW_ARCHITECTURE.md)** — แผนผังระบบ v2.0 โครงสร้าง JSON ทั้งหมด และ Quality Modes (`FAST` / `BALANCED` / `PROFESSIONAL`)
 - 🧪 **[Tool Compatibility Matrix](docs/COMPATIBILITY_MATRIX.md)** — ตารางประเมินเครื่องมือ Open-Source ผลทดสอบจริง และ Fallback Mode
-- 📜 **[CHANGELOG.md](CHANGELOG.md)** — บันทึกการอัปเดตแต่ละเวอร์ชัน (`v1.0.0` – `v2.0.0`)
+- 📜 **[CHANGELOG.md](CHANGELOG.md)** — บันทึกการอัปเดตแต่ละเวอร์ชัน (`v1.0.0` – `v2.1.0`)
 
 ---
 

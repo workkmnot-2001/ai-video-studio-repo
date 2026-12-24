@@ -23,16 +23,23 @@ $VenvPy = Join-Path $env:USERPROFILE ".gemini\antigravity\scratch\video-studio\.
 
 Write-Host "=== AI Video Studio Maintainer Release (v$NewVersion) ===" -ForegroundColor Cyan
 
-# 1. Sync Global Skills back into repo & sanitize local user profile path
+# 1. Sync Global Skills (+ optional references/*.md) back into repo & sanitize local user profile path
 $managedSkills = @("ai-video-studio", "hybrid-creator-capcut", "media-research", "ffmpeg-audio-cut", "motion-graphics-router")
 foreach ($sn in $managedSkills) {
-    $srcMd = Join-Path $SkillsSrc "$sn\SKILL.md"
+    $srcDir = Join-Path $SkillsSrc $sn
     $dstDir = Join-Path $RepoRoot "skills\$sn"
     New-Item -ItemType Directory -Force -Path $dstDir | Out-Null
-    $txt = Get-Content $srcMd -Raw -Encoding UTF8
-    $txt = $txt.Replace($env:USERPROFILE + "\", "%USERPROFILE%\")
-    [System.IO.File]::WriteAllText((Join-Path $dstDir "SKILL.md"), $txt, [System.Text.UTF8Encoding]::new($false))
-    Write-Host "  [Sync Skill]  $sn"
+    $mdFiles = Get-ChildItem -Path $srcDir -Filter "*.md" -Recurse -File
+    foreach ($mf in $mdFiles) {
+        $rel = $mf.FullName.Substring($srcDir.Length).TrimStart("\")
+        $dstFile = Join-Path $dstDir $rel
+        $dstParent = Split-Path -Parent $dstFile
+        New-Item -ItemType Directory -Force -Path $dstParent | Out-Null
+        $txt = Get-Content $mf.FullName -Raw -Encoding UTF8
+        $txt = $txt.Replace($env:USERPROFILE + "\", "%USERPROFILE%\")
+        [System.IO.File]::WriteAllText($dstFile, $txt, [System.Text.UTF8Encoding]::new($false))
+    }
+    Write-Host "  [Sync Skill]  $sn ($($mdFiles.Count) md file(s))"
 }
 
 # 2. Sync Python scripts back into repo

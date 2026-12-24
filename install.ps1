@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Portable Windows installer for AI Video Studio v2.0 Global Skills & local Python toolkit.
+    Portable Windows installer for AI Video Studio v2.1+ Global Skills & local Python toolkit.
 .DESCRIPTION
     Idempotently installs (preserving user personal memory/ and media_library/ data):
       1. Global Skills into $env:USERPROFILE\.gemini\config\skills\
@@ -33,17 +33,23 @@ $VenvPy = Join-Path $VenvDir "Scripts\python.exe"
 
 Write-Host "=== AI Video Studio Installer (v$Version) ===" -ForegroundColor Cyan
 
-# 1. Copy Global Skills (expanding %USERPROFILE% to actual home path for local CLI convenience)
+# 1. Copy Global Skills + on-demand references/ (expanding %USERPROFILE% to actual home path for local CLI convenience)
 New-Item -ItemType Directory -Force -Path $SkillsDst | Out-Null
 Get-ChildItem (Join-Path $RepoRoot "skills") -Directory | ForEach-Object {
+    $skillRoot = $_.FullName
     $dstDir = Join-Path $SkillsDst $_.Name
     New-Item -ItemType Directory -Force -Path $dstDir | Out-Null
-    $srcMd = Join-Path $_.FullName "SKILL.md"
-    $dstMd = Join-Path $dstDir "SKILL.md"
-    $content = Get-Content $srcMd -Raw -Encoding UTF8
-    $content = $content.Replace("%USERPROFILE%", $env:USERPROFILE)
-    [System.IO.File]::WriteAllText($dstMd, $content, [System.Text.UTF8Encoding]::new($false))
-    Write-Host "  [Skill]     Installed $($_.Name) -> $dstMd"
+    $mdFiles = Get-ChildItem -Path $skillRoot -Filter "*.md" -Recurse -File
+    foreach ($mf in $mdFiles) {
+        $rel = $mf.FullName.Substring($skillRoot.Length).TrimStart("\")
+        $dstFile = Join-Path $dstDir $rel
+        $dstParent = Split-Path -Parent $dstFile
+        New-Item -ItemType Directory -Force -Path $dstParent | Out-Null
+        $content = Get-Content $mf.FullName -Raw -Encoding UTF8
+        $content = $content.Replace("%USERPROFILE%", $env:USERPROFILE)
+        [System.IO.File]::WriteAllText($dstFile, $content, [System.Text.UTF8Encoding]::new($false))
+    }
+    Write-Host "  [Skill]     Installed $($_.Name) ($($mdFiles.Count) md file(s)) -> $dstDir"
 }
 
 # 1b. Optionally install bradautomates/claude-video 'watch' skill if missing
@@ -98,7 +104,7 @@ if (-not $SkipVenv) {
     }
 }
 
-# 4. Write .cmd shims (preserving all v1.x shims + adding v2.0 shims)
+# 4. Write .cmd shims (preserving all v1.x/v2.0 shims + adding v2.1 shims)
 $pyShims = @{
     "whisper-local"     = "whisper_cut.py"
     "media-research"    = "media_research.py"
@@ -110,6 +116,7 @@ $pyShims = @{
     "reference-analyze" = "reference_analyzer.py"
     "sound-director"    = "sound_director.py"
     "self-review"       = "self_review.py"
+    "visual-compositor" = "visual_compositor.py"
 }
 foreach ($kv in $pyShims.GetEnumerator()) {
 @"

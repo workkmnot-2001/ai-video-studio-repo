@@ -31,7 +31,7 @@ function Report-Fail([string]$label, [string]$detail) {
     Write-Host ("  [FAIL] {0,-26} {1}" -f $label, $detail) -ForegroundColor Red
 }
 
-Write-Host "=== AI Video Studio Doctor (v2.0) ===" -ForegroundColor Cyan
+Write-Host "=== AI Video Studio Doctor (v$RepoVer) ===" -ForegroundColor Cyan
 Write-Host "  Repo Version     : v$RepoVer"
 Write-Host "  Installed Version: v$InstVer"
 if ($InstVer -ne $RepoVer) {
@@ -59,10 +59,14 @@ foreach ($eng in @("remotion-app", "hyperframes-app", "motion-canvas-app", "revi
     if (Test-Path $ep) { Report-Ok $eng $ep } else { Report-Info $eng "Not installed (optional rendering engine)" }
 }
 
-Write-Host "`n[3] Global Skills (5 Core + Optional Watch)" -ForegroundColor Cyan
+Write-Host "`n[3] Global Skills (5 Core + Progressive References + Optional Watch)" -ForegroundColor Cyan
 foreach ($sk in @("ai-video-studio", "hybrid-creator-capcut", "media-research", "ffmpeg-audio-cut", "motion-graphics-router")) {
     $p = Join-Path $SkillsDst "$sk\SKILL.md"
     if (Test-Path $p) { Report-Ok $sk $p } else { Report-Fail $sk "Missing (run .\install.ps1)" }
+}
+foreach ($refName in @("craft_and_compositing.md", "style_memory_and_archetypes.md", "production_pipeline.md")) {
+    $rp = Join-Path $SkillsDst "ai-video-studio\references\$refName"
+    if (Test-Path $rp) { Report-Ok "ref/$refName" $rp } else { Report-Fail "ref/$refName" "Missing (run .\install.ps1 -SkipVenv -SkipPath)" }
 }
 $watchPy = Join-Path $SkillsDst "watch\scripts\watch.py"
 if (Test-Path $watchPy) { Report-Ok "watch (optional)" $watchPy } else { Report-Info "watch (optional)" "Not installed (run .\install.ps1 -WithWatch)" }
@@ -137,11 +141,11 @@ print(json.dumps(out))
     }
 }
 
-Write-Host "`n[5] Studio v2.0 Scripts, Schemas & Private Local Stores" -ForegroundColor Cyan
+Write-Host "`n[5] Studio v2.1 Scripts, Schemas & Private Local Stores" -ForegroundColor Cyan
 $scripts = @(
     "creative_director.py", "style_memory.py", "media_research.py", "media_library.py",
     "reference_analyzer.py", "sound_director.py", "master_audio.py", "qc_frames.py",
-    "self_review.py", "whisper_cut.py", "silence_cut.py", "beat_sync.py", "export_draft.py"
+    "self_review.py", "visual_compositor.py", "whisper_cut.py", "silence_cut.py", "beat_sync.py", "export_draft.py"
 )
 foreach ($sc in $scripts) {
     $sp = Join-Path $StudioRoot "scripts\$sc"

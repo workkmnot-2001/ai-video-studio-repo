@@ -2,6 +2,12 @@
 
 All notable changes to **AI Video Studio** (by `workkmnot-2001`) are documented in this file.
 
+## [3.1.0] - 2026-12-24
+
+### Changed — Unified v3.1 Versioning Series
+- Unified repository, Global Skills (`ai-video-studio`, `motion-graphics-router`), installer, doctor, and documentation to **`v3.1.0`** to align with Visual Compositing V3.1, Grapheme-Aware Thai V3.1, and Motion Collection 1 (v3.1).
+- Adopted `v3.x.x` incremental versioning for subsequent minor/patch updates until the next major full release.
+
 ## [2.1.0] - 2026-12-24
 
 ### Added — Context & Token Efficiency Architecture + Visual Compositing V3.1

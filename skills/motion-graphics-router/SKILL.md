@@ -3,7 +3,7 @@ name: motion-graphics-router
 description: Professional Motion Graphics direction & local offline engine router (Remotion, HyperFrames, FFmpeg, Motion Canvas, Revideo, Manim, CapCut ProRes 4444 overlays) with reusable motion primitives, intentional easing, and Thai typography safety.
 ---
 
-# Motion Graphics Router & Professional Motion Kit (v2.0)
+# Motion Graphics Router & Professional Motion Kit (v3.1)
 
 All engines live isolated in `%USERPROFILE%\.gemini\antigravity\scratch\video-studio\`.
 **PowerShell note**: Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or use `npm.cmd` / `npx.cmd`.

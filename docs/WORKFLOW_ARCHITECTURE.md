@@ -1,6 +1,6 @@
-# Workflow Architecture & Data Contracts (v2.1)
+# Workflow Architecture & Data Contracts (v3.1)
 
-## Context & Token Efficiency Architecture (v2.1 — Zero Detail Loss)
+## Context & Token Efficiency Architecture (v3.1 — Zero Detail Loss)
 - **Progressive Disclosure (`skills/ai-video-studio/`):** `SKILL.md` acts as a lean route table (~5.5 KB vs 15.7 KB) and loads only the required on-demand reference modules (`references/craft_and_compositing.md`, `references/style_memory_and_archetypes.md`, `references/production_pipeline.md`) and matching child skill(s).
 - **Tiered QC Frame Inspection:** Scan 2 fps contact sheets at `low`/`medium` image resolution first; escalate to `high` only on flagged/boundary frames.
 - **Disk-to-Disk Contracts & Log Redirection:** Pass JSON contracts directly between CLIs and route verbose logs to `<project_dir>\work\logs\*.log` instead of flooding chat context.

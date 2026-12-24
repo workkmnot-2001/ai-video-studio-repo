@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Portable Windows installer for AI Video Studio v2.1+ Global Skills & local Python toolkit.
+    Portable Windows installer for AI Video Studio v3.1+ Global Skills & local Python toolkit.
 .DESCRIPTION
     Idempotently installs (preserving user personal memory/ and media_library/ data):
       1. Global Skills into $env:USERPROFILE\.gemini\config\skills\
@@ -104,7 +104,7 @@ if (-not $SkipVenv) {
     }
 }
 
-# 4. Write .cmd shims (preserving all v1.x/v2.0 shims + adding v2.1 shims)
+# 4. Write .cmd shims (preserving all v1.x/v2.0 shims + adding v3.1 shims)
 $pyShims = @{
     "whisper-local"     = "whisper_cut.py"
     "media-research"    = "media_research.py"

@@ -141,7 +141,7 @@ print(json.dumps(out))
     }
 }
 
-Write-Host "`n[5] Studio v2.1 Scripts, Schemas & Private Local Stores" -ForegroundColor Cyan
+Write-Host "`n[5] Studio v3.1 Scripts, Schemas & Private Local Stores" -ForegroundColor Cyan
 $scripts = @(
     "creative_director.py", "style_memory.py", "media_research.py", "media_library.py",
     "reference_analyzer.py", "sound_director.py", "master_audio.py", "qc_frames.py",

@@ -1,9 +1,9 @@
 ---
 name: ai-video-studio
-description: All-in-one local AI video editing & professional creative intelligence orchestrator (v2.1, zero API keys, no logins). Uses progressive disclosure & context-efficient routing across Creative Director semantic beat planning, Personal Style Memory, Deep Reference Analysis, Whisper CUDA transcription, Smart Media Research & local library, Remotion/HyperFrames/FFmpeg/CapCut motion graphics, Visual Compositing V3.1, Intelligent Sound Design (-14 LUFS), Anti-AI Slop 2.0 real-frame self-review, and 3-cycle targeted repair.
+description: All-in-one local AI video editing & professional creative intelligence orchestrator (v3.1, zero API keys, no logins). Uses progressive disclosure & context-efficient routing across Creative Director semantic beat planning, Personal Style Memory, Deep Reference Analysis, Whisper CUDA transcription, Smart Media Research & local library, Remotion/HyperFrames/FFmpeg/CapCut motion graphics, Visual Compositing V3.1, Intelligent Sound Design (-14 LUFS), Anti-AI Slop 2.0 real-frame self-review, and 3-cycle targeted repair.
 ---
 
-# AI Video Studio v2.1 — Context-Efficient Orchestrator
+# AI Video Studio v3.1 — Context-Efficient Orchestrator
 
 Single entry-point Global Skill (`/ai-video-studio`) for `9:16`, `16:9`, `4:5`, `1:1` videos — 100% local, zero API keys, zero logins, zero duplicate installs.
 
